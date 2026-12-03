@@ -515,12 +515,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </div>
 
                 {/* 下载PDF按钮 */}
-                <DownloadPDFButton slug={slug} title={post.title} />
+                <DownloadPDFButton slug={slug} title={pageTitle} />
 
                 {/* 分享按钮 */}
                 <ShareButtons
                   url={`https://besttimeguide.com/${slug}`}
-                  title={post.title}
+                  title={pageTitle}
                 />
 
                 {/* 文章反馈 */}

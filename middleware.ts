@@ -5,7 +5,18 @@ import type { NextRequest } from 'next/server'
  * 中间件 - 处理特殊路由
  * 主要是为了支持 IndexNow 验证文件（/{key}.txt）
  */
+const CANONICAL_HOST = 'besttimeguide.com'
+
 export function middleware(request: NextRequest) {
+  const host = (request.headers.get('host') || '').split(':')[0].toLowerCase()
+  if (host === `www.${CANONICAL_HOST}`) {
+    const destination = request.nextUrl.clone()
+    destination.protocol = 'https:'
+    destination.hostname = CANONICAL_HOST
+    destination.port = ''
+    return NextResponse.redirect(destination, 301)
+  }
+
   const { pathname } = request.nextUrl
 
   // 检查是否是 .txt 文件请求（用于 IndexNow 验证）

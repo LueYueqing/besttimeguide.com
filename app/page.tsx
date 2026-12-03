@@ -6,6 +6,39 @@ import { AiTriggerWrapper } from '@/components/AiTriggerWrapper'
 import { getHomePageData } from '@/lib/home'
 import { getCurrentTimeInfo } from '@/lib/time-based-posts'
 
+const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://besttimeguide.com').replace(/\/$/, '')
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      name: 'BestTimeGuide',
+      url: siteUrl,
+      description:
+        'Discover the best time to visit places, post on social media, take supplements, buy products, and more. Expert guides with data-driven insights.',
+      inLanguage: 'en',
+      publisher: { '@id': `${siteUrl}/#organization` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteUrl}/search?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl}/#organization`,
+      name: 'BestTimeGuide',
+      url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/og-image.png`,
+      },
+    },
+  ],
+}
+
 export const metadata: Metadata = {
   title: {
     absolute: 'BestTimeGuide - Find the Best Time for Everything',
@@ -87,6 +120,12 @@ export default async function HomePage() {
   const timeInfo = getCurrentTimeInfo()
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(homeJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <Navigation />
 
       {/* Main Content - wikiHow style */}

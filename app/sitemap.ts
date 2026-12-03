@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { getAppUrl } from '@/lib/app-url'
+import { CANONICAL_REDIRECTS } from '@/lib/guide-seo'
 // import { prisma } from '@/lib/db' // 如果使用 Prisma，取消注释并配置数据库连接
 
 /**
@@ -130,12 +131,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 从数据库获取全部已发布文章，避免可索引页遗漏
     const { getAllPosts } = await import('@/lib/blog')
     const posts = await getAllPosts()
-    articlePages = posts.map((post) => ({
-      url: `${baseUrl}/${post.slug}`,
-      lastModified: new Date(post.date),
-      changeFrequency: 'weekly' as const,
-      priority: post.featured ? 0.9 : 0.7,
-    }))
+    const redirected = new Set(CANONICAL_REDIRECTS.map((redirect) => redirect.source.slice(1)))
+    articlePages = posts
+      .filter((post) => !redirected.has(post.slug))
+      .map((post) => ({
+        url: `${baseUrl}/${post.slug}`,
+        lastModified: new Date(post.updatedAt || post.date),
+        changeFrequency: 'weekly' as const,
+        priority: post.featured ? 0.9 : 0.7,
+      }))
   } catch (error) {
     // 如果数据库未配置或查询失败，静默处理
     console.warn('Failed to fetch articles for sitemap:', error)

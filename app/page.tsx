@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import { AiTriggerWrapper } from '@/components/AiTriggerWrapper'
 import { getHomePageData } from '@/lib/home'
 import { getCurrentTimeInfo } from '@/lib/time-based-posts'
+import { formatGuideTitle } from '@/lib/guide-seo'
 
 const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://besttimeguide.com').replace(/\/$/, '')
 
@@ -133,10 +134,13 @@ export default async function HomePage() {
         {/* Hero Section - wikiHow style */}
         <section className="text-center mb-12 py-8">
           <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
-            Welcome to BestTimeGuide, the most trusted timing guide site on the internet.
+            Best time to visit, post, travel, and buy
           </h1>
+          <p className="wikihow-text-standard text-lg mb-4 max-w-3xl mx-auto">
+            Look up when to go to Japan, Italy, Iceland, and other places, when to post on Instagram or TikTok, when to take supplements such as creatine and vitamin D, and when to buy a car or plane tickets.
+          </p>
           <p className="wikihow-text-standard text-lg mb-8 max-w-3xl mx-auto">
-            Discover the best time to visit places, post on social media, take supplements, buy products, and more. Expert guides with data-driven insights.
+            Each guide starts with the usual best window, then the weather, crowds, prices, or platform rules that move that window. Use the categories below for travel, social media, health, shopping, and everyday timing.
           </p>
 
           {/* Quick Stats */}
@@ -233,7 +237,7 @@ export default async function HomePage() {
                       className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-green-400 border border-transparent transition-all"
                     >
                       <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2 group-hover:text-green-700">
-                        {post.title}
+                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
                       </h4>
                       <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
                         {post.description}
@@ -267,7 +271,7 @@ export default async function HomePage() {
                       className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-blue-400 border border-transparent transition-all"
                     >
                       <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2 group-hover:text-blue-700">
-                        {post.title}
+                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
                       </h4>
                       <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
                         {post.description}
@@ -301,7 +305,7 @@ export default async function HomePage() {
                       className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-purple-400 border border-transparent transition-all"
                     >
                       <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2 group-hover:text-purple-700">
-                        {post.title}
+                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
                       </h4>
                       <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
                         {post.description}
@@ -360,7 +364,9 @@ export default async function HomePage() {
                       {post.coverImage ? (
                         <img
                           src={post.coverImage}
-                          alt={post.title}
+                          alt={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
+                          width={750}
+                          height={500}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -376,7 +382,7 @@ export default async function HomePage() {
                     </div>
                     <div className="p-4">
                       <h3 className="wikihow-heading wikihow-heading-h3 mb-2 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors line-clamp-2">
-                        {post.title}
+                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
                       </h3>
                       {post.description && (
                         <p className="wikihow-text wikihow-text-small line-clamp-2">
@@ -408,7 +414,9 @@ export default async function HomePage() {
                       {post.coverImage ? (
                         <img
                           src={post.coverImage}
-                          alt={post.title}
+                          alt={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
+                          width={750}
+                          height={500}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -424,7 +432,7 @@ export default async function HomePage() {
                     </div>
                     <div className="p-4">
                       <h3 className="wikihow-heading wikihow-heading-h3 mb-2 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors line-clamp-2">
-                        {post.title}
+                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
                       </h3>
                       {post.description && (
                         <p className="wikihow-text wikihow-text-small line-clamp-2">
@@ -456,7 +464,9 @@ export default async function HomePage() {
                       {post.coverImage ? (
                         <img
                           src={post.coverImage}
-                          alt={post.title}
+                          alt={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
+                          width={750}
+                          height={500}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -472,7 +482,7 @@ export default async function HomePage() {
                     </div>
                     <div className="p-4">
                       <h3 className="wikihow-heading wikihow-heading-h3 mb-2 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors line-clamp-2">
-                        {post.title}
+                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
                       </h3>
                       {post.description && (
                         <p className="wikihow-text wikihow-text-small line-clamp-2">

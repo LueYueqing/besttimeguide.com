@@ -11,6 +11,15 @@ import remarkGfm from 'remark-gfm'
 import ArticleViewTracker from '../../components/ArticleViewTracker'
 import EditArticleButton from '../../components/EditArticleButton'
 import DownloadPDFButton from '../../components/DownloadPDFButton'
+import {
+  SITE_URL,
+  authorPath,
+  categoryPath,
+  extractFaq,
+  formatGuideTitle,
+  officialSources,
+  visibleTags,
+} from '@/lib/guide-seo'
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>
@@ -58,24 +67,37 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       .trim() ||
     post.content.replace(/[#>*`\[\]()_-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155) ||
     'Find the best time with BestTimeGuide expert timing guides.'
+  const pageTitle = formatGuideTitle(post.title, post.updatedAt)
   const title =
-    post.title.length > 50 ? `${post.title.slice(0, 49).trimEnd()}…` : post.title
+    pageTitle.length > 60 ? `${pageTitle.slice(0, 59).trimEnd()}…` : pageTitle
+  const pageUrl = `${SITE_URL}/${slug}`
+  const image = post.coverImage || `${SITE_URL}/og-image.png`
+  const summary = description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description
 
   return {
     title,
-    description: description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description,
-    keywords: post.tags.join(', '),
-    authors: [{ name: post.author }],
+    description: summary,
+    keywords: visibleTags(post.tags).join(', '),
+    authors: [{ name: post.author, url: `${SITE_URL}${authorPath(post.author, post.authorId)}` }],
     openGraph: {
-      title: post.title,
-      description,
+      title: pageTitle,
+      description: summary,
       type: 'article',
+      url: pageUrl,
       publishedTime: post.date,
+      modifiedTime: post.updatedAt,
       authors: [post.author],
-      tags: post.tags,
+      tags: visibleTags(post.tags),
+      images: [{ url: image, alt: pageTitle }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: pageTitle,
+      description: summary,
+      images: [image],
     },
     alternates: {
-      canonical: `https://besttimeguide.com/${slug}`,
+      canonical: pageUrl,
     },
   }
 }
@@ -141,6 +163,53 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   const post = postResult
+  const pageTitle = formatGuideTitle(post.title, post.updatedAt)
+  const pageUrl = `${SITE_URL}/${slug}`
+  const image = post.coverImage || `${SITE_URL}/og-image.png`
+  const tags = visibleTags(post.tags)
+  const sources = officialSources(post.slug, post.category)
+  const faq = extractFaq(post.content)
+  const authorUrl = `${SITE_URL}${authorPath(post.author, post.authorId)}`
+  const categoryUrl = `${SITE_URL}${categoryPath(post.category)}`
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: pageTitle,
+        description: post.description,
+        image,
+        datePublished: post.date,
+        dateModified: post.updatedAt,
+        author: { '@type': 'Person', name: post.author, url: authorUrl },
+        publisher: {
+          '@type': 'Organization',
+          name: 'BestTimeGuide',
+          url: SITE_URL,
+          logo: { '@type': 'ImageObject', url: `${SITE_URL}/og-image.png` },
+        },
+        mainEntityOfPage: pageUrl,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: post.category, item: categoryUrl },
+          { '@type': 'ListItem', position: 3, name: pageTitle, item: pageUrl },
+        ],
+      },
+      ...(faq.length
+        ? [{
+            '@type': 'FAQPage',
+            mainEntity: faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: { '@type': 'Answer', text: item.answer },
+            })),
+          }]
+        : []),
+    ],
+  }
 
   /* 
    * 获取相关文章
@@ -176,6 +245,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <Navigation />
       <ArticleViewTracker slug={slug} />
       <EditArticleButton articleId={post.id} />
@@ -190,16 +263,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <nav className="mb-4 text-sm text-neutral-600">
                 <Link href="/" className="hover:text-primary-600">Home</Link>
                 <span className="mx-2">›</span>
-                <Link href={`/category/${post.category.toLowerCase().replace(/\s+/g, '-')}`} className="hover:text-primary-600">
+                <Link href={categoryPath(post.category)} className="hover:text-primary-600">
                   {post.category}
                 </Link>
                 <span className="mx-2">›</span>
-                <span className="text-neutral-900">{post.title}</span>
+                <span className="text-neutral-900">{pageTitle}</span>
               </nav>
 
               {/* 文章标题 */}
               <h1 className="text-4xl lg:text-5xl font-bold text-neutral-900 mb-4 leading-tight">
-                {post.title}
+                {pageTitle}
               </h1>
 
               {/* 文章元信息 */}
@@ -208,7 +281,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <span>By {post.author}</span>
+                  <Link href={authorPath(post.author, post.authorId)} className="hover:text-primary-600">By {post.author}</Link>
                 </div>
                 <span>•</span>
                 <div className="flex items-center gap-2">
@@ -278,7 +351,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                     a: ({ node, ...props }) => <a className="text-primary-600 hover:text-primary-700 underline" {...props} />,
                     code: ({ node, ...props }) => <code className="bg-neutral-100 text-primary-600 px-2 py-1 rounded text-sm font-mono" {...props} />,
                     blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-primary-500 pl-4 italic text-neutral-600 my-4 bg-neutral-50 py-2" {...props} />,
-                    img: ({ node, ...props }) => <img className="rounded-lg my-6 w-full" {...props} />,
+                    img: ({ node, ...props }) => {
+                      const src = typeof props.src === 'string' ? props.src : ''
+                      const size = src ? post.imageSizes?.[src] : undefined
+                      const altText = typeof props.alt === 'string' ? props.alt : ''
+                      const alt = !altText || /^image\./i.test(altText) ? pageTitle : altText
+                      return (
+                        <img
+                          {...props}
+                          alt={alt}
+                          width={size?.width || 1200}
+                          height={size?.height || 800}
+                          className="rounded-lg my-6 w-full h-auto"
+                        />
+                      )
+                    },
                     strong: ({ node, ...props }) => <strong className="font-bold text-neutral-900" {...props} />,
                   }}
                 >
@@ -286,12 +373,30 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </ReactMarkdown>
               </div>
 
+              {sources.length > 0 && (
+                <section className="border-t border-neutral-200 pt-6 mb-8">
+                  <h2 className="text-2xl font-bold text-neutral-900 mb-3">Official sources</h2>
+                  <p className="text-neutral-700 mb-3">
+                    Dates and conditions change. Check the current official guidance before you book or change a routine.
+                  </p>
+                  <ul className="list-disc list-inside space-y-2 text-neutral-700">
+                    {sources.map((source) => (
+                      <li key={source.url}>
+                        <a href={source.url} className="text-primary-600 hover:text-primary-700 underline" rel="noopener noreferrer">
+                          {source.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               {/* 标签 */}
-              {post.tags.length > 0 && (
+              {tags.length > 0 && (
                 <div className="border-t border-neutral-200 pt-6 mb-8">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-neutral-700">Tags:</span>
-                    {post.tags.map((tag) => (
+                    {tags.map((tag) => (
                       <Link
                         key={tag}
                         href={`/tag/${tag.toLowerCase().replace(/\s+/g, '-')}`}
@@ -319,7 +424,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                           {relatedPost.coverImage ? (
                             <img
                               src={relatedPost.coverImage}
-                              alt={relatedPost.title}
+                              alt={formatGuideTitle(relatedPost.title, relatedPost.updatedAt)}
+                              width={750}
+                              height={500}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -341,7 +448,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                             <span className="text-neutral-500 text-xs">{relatedPost.readingTime} min read</span>
                           </div>
                           <h3 className="text-lg font-bold text-neutral-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
-                            {relatedPost.title}
+                            {formatGuideTitle(relatedPost.title, relatedPost.updatedAt)}
                           </h3>
                           {relatedPost.description && (
                             <p className="text-neutral-600 text-sm line-clamp-2">{relatedPost.description}</p>

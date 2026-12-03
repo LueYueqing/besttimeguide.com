@@ -14,6 +14,9 @@ export interface BlogPost {
   readingTime: number
   featured?: boolean
   coverImage?: string | null
+  updatedAt: string
+  authorId: number
+  imageSizes?: Record<string, { width: number; height: number }>
 }
 
 // 计算阅读时间（基于平均阅读速度200字/分钟）
@@ -80,6 +83,8 @@ export async function getAllPosts(): Promise<BlogPost[]> {
           readingTime: article.readingTime || calculateReadingTime(article.content),
           featured: article.featured,
           coverImage: article.coverImage,
+          updatedAt: article.updatedAt.toISOString(),
+          authorId: article.author.id,
         }))
       },
       ['all-posts'],
@@ -108,6 +113,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null | { e
           include: {
             category: true,
             author: true,
+            images: { select: { r2Url: true, width: true, height: true } },
           },
         })
       },
@@ -148,6 +154,13 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null | { e
       readingTime: article.readingTime || calculateReadingTime(article.content),
       featured: article.featured,
       coverImage: article.coverImage,
+      updatedAt: article.updatedAt.toISOString(),
+      authorId: article.author.id,
+      imageSizes: Object.fromEntries(
+        (article.images || [])
+          .filter((image) => image.width && image.height)
+          .map((image) => [image.r2Url, { width: image.width as number, height: image.height as number }])
+      ),
     }
   } catch (error: any) {
     const isDatabaseError = error?.code && ['P1001', 'P1002', 'P1003'].includes(error.code)
@@ -201,6 +214,8 @@ export async function getPostsByCategory(categorySlug: string): Promise<BlogPost
       readingTime: article.readingTime || calculateReadingTime(article.content),
       featured: article.featured,
       coverImage: article.coverImage,
+      updatedAt: article.updatedAt.toISOString(),
+      authorId: article.author.id,
     }))
   } catch (error) {
     console.error(`Error fetching posts by category ${categorySlug}:`, error)
@@ -257,6 +272,8 @@ export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
         readingTime: article.readingTime || calculateReadingTime(article.content),
         featured: article.featured,
         coverImage: article.coverImage,
+        updatedAt: article.updatedAt.toISOString(),
+        authorId: article.author.id,
       }))
   } catch (error) {
     console.error(`Error fetching posts by tag ${tag}:`, error)
@@ -372,6 +389,8 @@ export async function getRelatedPosts(
         readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
         featured: r.relatedArticle.featured,
         coverImage: r.relatedArticle.coverImage,
+        updatedAt: r.relatedArticle.updatedAt.toISOString(),
+        authorId: r.relatedArticle.author.id,
       }))
     }
 
@@ -420,6 +439,8 @@ export async function getRelatedPosts(
       readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
       featured: r.relatedArticle.featured,
       coverImage: r.relatedArticle.coverImage,
+      updatedAt: r.relatedArticle.updatedAt.toISOString(),
+      authorId: r.relatedArticle.author.id,
     }))
   } catch (error) {
     console.error('Error fetching related posts:', error)

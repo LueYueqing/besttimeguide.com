@@ -73,6 +73,20 @@ export default function NotFound() {
             </div>
 
             {/* 热门页面链接 */}
+            <div className="card p-8 max-w-4xl mx-auto mb-8">
+              <h2 className="text-xl font-bold text-neutral-900 mb-4">Page not found</h2>
+              <p className="text-neutral-700 mb-6">
+                This address is not a guide. These timing guides are available:
+              </p>
+              <ul className="grid sm:grid-cols-2 gap-3 text-left mb-2">
+                <li><Link href="/best-time-to-visit-japan" className="text-primary-700 underline">Best Time to Visit Japan</Link></li>
+                <li><Link href="/best-time-to-post-on-instagram" className="text-primary-700 underline">Best Time to Post on Instagram</Link></li>
+                <li><Link href="/best-time-to-post-on-tiktok" className="text-primary-700 underline">Best Time to Post on TikTok</Link></li>
+                <li><Link href="/best-time-to-visit-italy" className="text-primary-700 underline">Best Time to Visit Italy</Link></li>
+                <li><Link href="/best-time-to-take-creatine" className="text-primary-700 underline">Best Time to Take Creatine</Link></li>
+                <li><Link href="/category/travel" className="text-primary-700 underline">Travel timing guides</Link></li>
+              </ul>
+            </div>
             <div className="card p-8 max-w-4xl mx-auto">
               <h3 className="text-xl font-bold text-neutral-900 mb-6">Popular Pages</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

@@ -8,6 +8,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: '/best-time-to-visit-lyon-france', destination: '/best-time-to-visit-lyon', statusCode: 301 },
+      { source: '/best-time-to-visit-moscow-russia', destination: '/best-time-to-visit-moscow', statusCode: 301 },
+      { source: '/best-time-to-see-northern-lights-in-iceland', destination: '/best-time-to-see-the-northern-lights-in-iceland', statusCode: 301 },
+      { source: '/best-place-and-time-to-see-northern-lights-in-iceland', destination: '/best-time-to-see-the-northern-lights-in-iceland', statusCode: 301 },
+      { source: '/iceland-best-time-to-visit-for-northern-lights', destination: '/best-time-to-see-the-northern-lights-in-iceland', statusCode: 301 },
+      { source: '/best-time-to-visit-iceland-to-see-northern-lights', destination: '/best-time-to-see-the-northern-lights-in-iceland', statusCode: 301 },
       // Legacy / alternate slugs → primary keyword URLs
       {
         source: '/best-time-to-go-to-thailand',

@@ -7,6 +7,7 @@ import { getPostsByCategory, getAllPosts, BlogPost } from '@/lib/blog'
 import { PrismaClient } from '@prisma/client'
 import { unstable_cache } from 'next/cache'
 import TagLink from './TagLink'
+import { SITE_URL, formatGuideTitle, visibleTags } from '@/lib/guide-seo'
 
 const prisma = new PrismaClient()
 
@@ -129,12 +130,29 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     }
   }
   
+  const title = `${category.name} Timing Guides`
+  const description = category.description || `Best time to visit, post, buy, or take care of something in ${category.name}. Practical timing guides with the conditions that change the answer.`
+  const pageUrl = `${SITE_URL}/category/${slug}`
+
   return {
-    title: `${category.name} Guides & Articles | besttimeguide.com`,
-    description: category.description || `Discover the best time guides and articles in ${category.name} category. Expert tips and data-driven insights.`,
+    title,
+    description,
     keywords: category.name,
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      type: 'website',
+      images: [{ url: `${SITE_URL}/og-image.png`, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [`${SITE_URL}/og-image.png`],
+    },
     alternates: {
-      canonical: `https://besttimeguide.com/category/${slug}`,
+      canonical: pageUrl,
     },
   }
 }
@@ -195,7 +213,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   // 获取该分类下的所有标签（用于标签云）
   const categoryTags = new Set<string>()
   posts.forEach((post) => {
-    post.tags.forEach((tag) => {
+    visibleTags(post.tags).forEach((tag) => {
       categoryTags.add(tag)
     })
   })
@@ -246,7 +264,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                       {post.coverImage ? (
                         <img
                           src={post.coverImage}
-                          alt={post.title}
+                          alt={formatGuideTitle(post.title, post.updatedAt)}
+                          width={750}
+                          height={500}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -278,7 +298,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                         </span>
                       </div>
                       <h3 className="text-xl font-bold text-neutral-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
-                        {post.title}
+                        {formatGuideTitle(post.title, post.updatedAt)}
                       </h3>
                       {post.description && (
                         <p className="text-neutral-700 mb-3 line-clamp-2 text-sm">
@@ -287,7 +307,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                       )}
                       {post.tags.length > 0 && (
                         <div className="flex items-center gap-2 flex-wrap">
-                          {post.tags.slice(0, 3).map((tag) => (
+                          {visibleTags(post.tags).slice(0, 3).map((tag) => (
                             <span
                               key={tag}
                               className="text-xs bg-neutral-100 text-neutral-600 px-2 py-1 rounded"
@@ -321,7 +341,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     {post.coverImage ? (
                       <img
                         src={post.coverImage}
-                        alt={post.title}
+                        alt={formatGuideTitle(post.title, post.updatedAt)}
+                        width={750}
+                        height={500}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -349,7 +371,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                       </span>
                     </div>
                     <h3 className="text-xl font-bold text-neutral-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
-                      {post.title}
+                      {formatGuideTitle(post.title, post.updatedAt)}
                     </h3>
                     {post.description && (
                       <p className="text-neutral-700 mb-3 line-clamp-2 text-sm">
@@ -358,7 +380,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     )}
                     {post.tags.length > 0 && (
                       <div className="flex items-center gap-2 flex-wrap">
-                        {post.tags.slice(0, 3).map((tag) => (
+                        {visibleTags(post.tags).slice(0, 3).map((tag) => (
                           <TagLink key={tag} tag={tag} />
                         ))}
                         {post.tags.length > 3 && (

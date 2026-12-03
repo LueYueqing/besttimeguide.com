@@ -20,6 +20,10 @@ export async function generateMetadata({ params }: TagPageProps): Promise<Metada
     title: `${tagName} Articles | besttimeguide.com`,
     description: `Discover the best time guides and articles tagged with ${tagName}.`,
     keywords: tagName,
+    robots: {
+      index: false,
+      follow: true,
+    },
     alternates: {
       canonical: `https://besttimeguide.com/tag/${tag}`,
     },

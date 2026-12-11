@@ -6,10 +6,11 @@ export const metadata: Metadata = {
   title: 'API Documentation',
   description:
     'BestTimeGuide API docs for integrating timing-guide data and related endpoints into your applications.',
-  keywords: 'QR code API, QR generator API, RESTful API, QR code integration, API documentation, bulk QR generation API',
+  keywords: 'timing guide API, BestTimeGuide API documentation',
   alternates: {
     canonical: '/docs/api',
   },
+  robots: { index: false, follow: true },
 }
 
 export default function APIDocsPage() {

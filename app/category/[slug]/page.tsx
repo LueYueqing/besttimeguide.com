@@ -247,6 +247,24 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             <p className="text-neutral-600">
               {posts.length} article{posts.length !== 1 ? 's' : ''} in this category
             </p>
+            {slug === 'travel' && (
+              <p className="text-neutral-700 mt-4 max-w-3xl">
+                For aurora season, month-by-month windows, regions, and how to read the Kp index, start with the{' '}
+                <Link href="/best-time-to-see-the-northern-lights-in-iceland" className="text-primary-700 hover:underline">
+                  best time to see the northern lights in Iceland
+                </Link>
+                .
+              </p>
+            )}
+            {slug === 'shopping' && (
+              <p className="text-neutral-700 mt-4 max-w-3xl">
+                For month, weekday, and time-of-day windows, start with the{' '}
+                <Link href="/best-time-to-buy-a-car" className="text-primary-700 hover:underline">
+                  best time to buy a car
+                </Link>
+                .
+              </p>
+            )}
           </div>
 
           {/* 热门文章区域 */}

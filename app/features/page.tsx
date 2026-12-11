@@ -17,6 +17,7 @@ export const metadata: Metadata = {
       'Explore BestTimeGuide features for travel, social posting, health timing, and more.',
     type: 'website',
   },
+  robots: { index: false, follow: true },
 }
 
 export default function FeaturesPage() {

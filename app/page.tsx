@@ -18,7 +18,7 @@ const homeJsonLd = {
       name: 'BestTimeGuide',
       url: siteUrl,
       description:
-        'Discover the best time to visit places, post on social media, take supplements, buy products, and more. Expert guides with data-driven insights.',
+        'Guides for the best time to visit, post, travel, and buy, grouped by travel, social media, health, shopping, and lifestyle.',
       inLanguage: 'en',
       publisher: { '@id': `${siteUrl}/#organization` },
       potentialAction: {
@@ -42,24 +42,21 @@ const homeJsonLd = {
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'BestTimeGuide - Find the Best Time for Everything',
+    absolute: 'Best Time To Visit, Post, Travel & Buy | BestTimeGuide',
   },
   description:
-    'Discover the best time to visit places, post on social media, take supplements, buy products, and more. Expert guides with data-driven insights.',
+    'Best Time To visit, post, travel, and buy: seasonal travel windows, social posting hours, supplement timing, and shopping calendars, explained by category.',
   keywords: [
+    'best time to',
     'best time to visit',
-    'best time to post on instagram',
-    'best time to post on tiktok',
+    'best time to post',
     'best time to travel',
-    'when is the best time',
-    'travel guide',
-    'social media timing',
-    'health supplements timing',
+    'best time to buy',
   ],
   openGraph: {
-    title: 'BestTimeGuide - Find the Best Time for Everything',
+    title: 'Best Time To Visit, Post, Travel & Buy | BestTimeGuide',
     description:
-      'Expert guides on the best time to visit places, post on social media, take supplements, and more.',
+      'Guides for the best time to visit, post, travel, and buy, grouped into travel, social media, health, shopping, and lifestyle.',
     type: 'website',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://besttimeguide.com',
     images: [
@@ -67,7 +64,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'BestTimeGuide - Find the Best Time for Everything',
+        alt: 'Best Time To Visit, Post, Travel and Buy',
       },
     ],
   },
@@ -132,16 +129,58 @@ export default async function HomePage() {
       {/* Main Content - wikiHow style */}
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         {/* Hero Section - wikiHow style */}
-        <section className="text-center mb-12 py-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4">
-            Best time to visit, post, travel, and buy
+        <section className="mb-12 py-8">
+          <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-6 text-center">
+            Best Time To Visit, Post, Travel, and Buy
           </h1>
-          <p className="wikihow-text-standard text-lg mb-4 max-w-3xl mx-auto">
-            Look up when to go to Japan, Italy, Iceland, and other places, when to post on Instagram or TikTok, when to take supplements such as creatine and vitamin D, and when to buy a car or plane tickets.
-          </p>
-          <p className="wikihow-text-standard text-lg mb-8 max-w-3xl mx-auto">
-            Each guide starts with the usual best window, then the weather, crowds, prices, or platform rules that move that window. Use the categories below for travel, social media, health, shopping, and everyday timing.
-          </p>
+          <div className="wikihow-text-standard text-lg max-w-3xl mx-auto space-y-4 text-left">
+            <p>
+              Best Time To is the question this site answers: the best time to visit, the best time to post, the best time to travel, and the best time to buy. The best times to act change with weather, holidays, prices, and each app&apos;s audience. Use the best time for the job in front of you, then open the matching guide.
+            </p>
+            <p>
+              Travel covers when to go. Crowds, rain, and daylight decide the best time to visit Japan, Iceland, Italy, Hawaii, or Thailand.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><Link href="/category/travel" className="text-primary-700 hover:underline">Travel timing guides</Link></li>
+              <li><Link href="/best-time-to-visit-japan" className="text-primary-700 hover:underline">Best time to visit Japan</Link></li>
+              <li><Link href="/best-time-to-see-the-northern-lights-in-iceland" className="text-primary-700 hover:underline">Best time to see the northern lights in Iceland</Link></li>
+              <li><Link href="/best-time-to-visit-italy" className="text-primary-700 hover:underline">Best time to visit Italy</Link></li>
+              <li><Link href="/best-time-to-visit-hawaii" className="text-primary-700 hover:underline">Best time to visit Hawaii</Link></li>
+              <li><Link href="/best-time-to-visit-thailand" className="text-primary-700 hover:underline">Best time to visit Thailand</Link></li>
+            </ul>
+            <p>
+              Social media covers when to publish. The best times to post on Instagram or TikTok change by weekday.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><Link href="/category/social-media" className="text-primary-700 hover:underline">Social media timing guides</Link></li>
+              <li><Link href="/best-time-to-post-on-instagram" className="text-primary-700 hover:underline">Best time to post on Instagram</Link></li>
+              <li><Link href="/best-time-to-post-on-tiktok" className="text-primary-700 hover:underline">Best time to post on TikTok</Link></li>
+              <li><Link href="/best-time-to-post-on-instagram-on-friday" className="text-primary-700 hover:underline">Best time to post on Instagram on Friday</Link></li>
+            </ul>
+            <p>
+              Health covers when to take something. The best time for creatine or vitamin D depends on meals, training, and sunlight.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><Link href="/category/health" className="text-primary-700 hover:underline">Health timing guides</Link></li>
+              <li><Link href="/best-time-to-take-creatine" className="text-primary-700 hover:underline">Best time to take creatine</Link></li>
+              <li><Link href="/best-time-to-take-vitamin-d" className="text-primary-700 hover:underline">Best time to take vitamin D</Link></li>
+            </ul>
+            <p>
+              Shopping covers when to pay. The best time to buy a car or plane tickets is a calendar window, not one secret hour.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><Link href="/category/shopping" className="text-primary-700 hover:underline">Shopping timing guides</Link></li>
+              <li><Link href="/best-time-to-buy-a-car" className="text-primary-700 hover:underline">Best time to buy a car</Link></li>
+              <li><Link href="/best-time-to-buy-plane-tickets" className="text-primary-700 hover:underline">Best time to buy plane tickets</Link></li>
+            </ul>
+            <p>
+              Lifestyle covers ordinary jobs. When to water grass follows the weather and the lawn.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><Link href="/category/lifestyle" className="text-primary-700 hover:underline">Lifestyle timing guides</Link></li>
+              <li><Link href="/best-time-to-water-grass" className="text-primary-700 hover:underline">Best time to water grass</Link></li>
+            </ul>
+          </div>
 
           {/* Quick Stats */}
           <div className="wikihow-stats">

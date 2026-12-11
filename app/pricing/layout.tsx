@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/pricing',
   },
+  robots: { index: false, follow: true },
 }
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/tutorials',
   },
+  robots: { index: false, follow: true },
 }
 
 export default function TutorialsPage() {

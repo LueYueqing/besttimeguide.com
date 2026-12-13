@@ -330,6 +330,12 @@
     margin-bottom: 0;
   }
 
+  .prose li > ul,
+  .prose li > ol {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
   /* wikiHow 侧边栏 */
   .wikihow-sidebar {
     display: flex;

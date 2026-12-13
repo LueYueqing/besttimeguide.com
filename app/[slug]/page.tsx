@@ -240,8 +240,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     }
   }
 
-  // 提取目录（使用处理后的内容）
-  const headings = extractHeadings(processedContent)
+  // 目录只保留正文小标题。页内 H1 已经在页面顶部，再放进目录会和标题抢注意力。
+  const headings = extractHeadings(processedContent).filter((heading) => heading.level >= 2)
 
   return (
     <div className="min-h-screen bg-white">
@@ -345,12 +345,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       return <h3 id={id} className="text-xl font-bold text-neutral-900 mt-6 mb-3" {...props} />
                     },
                     p: ({ node, ...props }) => <p className="text-neutral-700 mb-4 leading-relaxed text-base" {...props} />,
-                    ul: ({ node, ...props }) => <ul className="list-disc list-inside mb-4 space-y-2 text-neutral-700 ml-4" {...props} />,
-                    ol: ({ node, ...props }) => <ol className="list-decimal list-inside mb-4 space-y-2 text-neutral-700 ml-4" {...props} />,
-                    li: ({ node, ...props }) => <li className="mb-1" {...props} />,
+                    ul: ({ node, ...props }) => <ul className="list-disc list-outside mb-4 space-y-2 text-neutral-700 pl-6" {...props} />,
+                    ol: ({ node, ...props }) => <ol className="list-decimal list-outside mb-4 space-y-2 text-neutral-700 pl-6" {...props} />,
+                    li: ({ node, ...props }) => <li className="mb-2" {...props} />,
                     a: ({ node, ...props }) => <a className="text-primary-600 hover:text-primary-700 underline" {...props} />,
                     code: ({ node, ...props }) => <code className="bg-neutral-100 text-primary-600 px-2 py-1 rounded text-sm font-mono" {...props} />,
-                    blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-primary-500 pl-4 italic text-neutral-600 my-4 bg-neutral-50 py-2" {...props} />,
+                    blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-primary-500 pl-4 text-neutral-800 my-4 bg-neutral-50 py-3 pr-4 not-italic" {...props} />,
+                    table: ({ node, ...props }) => (
+                      <div className="overflow-x-auto mb-6">
+                        <table className="w-full text-left text-sm border-collapse" {...props} />
+                      </div>
+                    ),
+                    th: ({ node, ...props }) => <th className="border border-neutral-200 bg-neutral-50 px-3 py-2 font-semibold text-neutral-900" {...props} />,
+                    td: ({ node, ...props }) => <td className="border border-neutral-200 px-3 py-2 align-top text-neutral-700" {...props} />,
                     img: ({ node, ...props }) => {
                       const src = typeof props.src === 'string' ? props.src : ''
                       const size = src ? post.imageSizes?.[src] : undefined
@@ -379,7 +386,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   <p className="text-neutral-700 mb-3">
                     Dates and conditions change. Check the current official guidance before you book or change a routine.
                   </p>
-                  <ul className="list-disc list-inside space-y-2 text-neutral-700">
+                  <ul className="list-disc list-outside space-y-2 text-neutral-700 pl-6">
                     {sources.map((source) => (
                       <li key={source.url}>
                         <a href={source.url} className="text-primary-600 hover:text-primary-700 underline" rel="noopener noreferrer">
@@ -466,23 +473,25 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <div className="sticky top-20 space-y-6">
                 {/* 目录 */}
                 {headings.length > 0 && (
-                  <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-6">
-                    <h3 className="text-lg font-bold text-neutral-900 mb-4">Table of Contents</h3>
-                    <nav className="space-y-2">
+                  <details
+                    className="bg-neutral-50 border border-neutral-200 rounded-lg p-6"
+                    {...(headings.length <= 6 ? { open: true } : {})}
+                  >
+                    <summary className="text-lg font-bold text-neutral-900 cursor-pointer">On this page</summary>
+                    <nav className="space-y-2 mt-4">
                       {headings.map((heading, index) => (
                         <a
                           key={index}
                           href={`#${heading.id}`}
-                          className={`block text-sm hover:text-primary-600 transition-colors ${heading.level === 1 ? 'font-semibold text-neutral-900' :
-                            heading.level === 2 ? 'text-neutral-700 ml-4' :
-                              'text-neutral-600 ml-8'
-                            }`}
+                          className={`block text-sm hover:text-primary-600 transition-colors ${
+                            heading.level === 2 ? 'text-neutral-700' : 'text-neutral-600 ml-4'
+                          }`}
                         >
                           {heading.text}
                         </a>
                       ))}
                     </nav>
-                  </div>
+                  </details>
                 )}
 
                 {/* 文章信息卡片 */}

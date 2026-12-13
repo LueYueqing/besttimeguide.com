@@ -107,7 +107,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null | { e
 
     const getCachedArticle = unstable_cache(
       async () => {
-
+        // Cache key follows this function body, so article rewrites show up on the next deploy.
         return await prisma.article.findUnique({
           where: { slug },
           include: {

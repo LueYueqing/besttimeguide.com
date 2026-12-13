@@ -312,17 +312,7 @@
     margin-bottom: 0.5rem;
   }
 
-  /* 修复 Q&A 问答格式 */
-  /* 让段落内的第一个 strong 元素（Q:）独占一行 */
-  .prose p > strong:first-child {
-    display: block;
-    margin-bottom: 0.5rem;
-  }
-  
-  /* 第二个及后续的 strong 元素（A:）保持行内显示 */
-  .prose p > strong:not(:first-child) {
-    display: inline;
-  }
+  /* 问句加粗由组件按 “Q:” 单独换行，避免句中第一个加粗被拆成独立一行 */
   
   /* 对于列表项内的 strong 元素（序号场景），全部保持行内显示 */
   .prose li > p > strong {

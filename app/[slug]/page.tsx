@@ -373,7 +373,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                         />
                       )
                     },
-                    strong: ({ node, ...props }) => <strong className="font-bold text-neutral-900" {...props} />,
+                    strong: ({ node, children, ...props }) => {
+                      const label = Array.isArray(children) ? children.join('') : String(children ?? '')
+                      const isQuestion = /^Q:/i.test(label.trim())
+                      return <strong className={isQuestion ? 'block mb-2 font-bold text-neutral-900' : 'font-bold text-neutral-900'} {...props}>{children}</strong>
+                    },
                   }}
                 >
                   {processedContent}

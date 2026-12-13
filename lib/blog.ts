@@ -12,6 +12,7 @@ export interface BlogPost {
   tags: string[]
   content: string
   readingTime: number
+  viewCount: number
   featured?: boolean
   coverImage?: string | null
   updatedAt: string
@@ -81,6 +82,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
           tags: parseTags(article.tags),
           content: article.content,
           readingTime: article.readingTime || calculateReadingTime(article.content),
+          viewCount: article.viewCount || 0,
           featured: article.featured,
           coverImage: article.coverImage,
           updatedAt: article.updatedAt.toISOString(),
@@ -152,6 +154,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null | { e
       tags: parseTags(article.tags),
       content: article.content,
       readingTime: article.readingTime || calculateReadingTime(article.content),
+      viewCount: article.viewCount || 0,
       featured: article.featured,
       coverImage: article.coverImage,
       updatedAt: article.updatedAt.toISOString(),
@@ -212,6 +215,7 @@ export async function getPostsByCategory(categorySlug: string): Promise<BlogPost
       tags: parseTags(article.tags),
       content: article.content,
       readingTime: article.readingTime || calculateReadingTime(article.content),
+      viewCount: article.viewCount || 0,
       featured: article.featured,
       coverImage: article.coverImage,
       updatedAt: article.updatedAt.toISOString(),
@@ -270,6 +274,7 @@ export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
         tags: parseTags(article.tags),
         content: article.content,
         readingTime: article.readingTime || calculateReadingTime(article.content),
+        viewCount: article.viewCount || 0,
         featured: article.featured,
         coverImage: article.coverImage,
         updatedAt: article.updatedAt.toISOString(),
@@ -387,6 +392,7 @@ export async function getRelatedPosts(
         tags: parseTags(r.relatedArticle.tags),
         content: r.relatedArticle.content,
         readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
+        viewCount: r.relatedArticle.viewCount || 0,
         featured: r.relatedArticle.featured,
         coverImage: r.relatedArticle.coverImage,
         updatedAt: r.relatedArticle.updatedAt.toISOString(),
@@ -437,6 +443,7 @@ export async function getRelatedPosts(
       tags: parseTags(r.relatedArticle.tags),
       content: r.relatedArticle.content,
       readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
+      viewCount: r.relatedArticle.viewCount || 0,
       featured: r.relatedArticle.featured,
       coverImage: r.relatedArticle.coverImage,
       updatedAt: r.relatedArticle.updatedAt.toISOString(),

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import Navigation from '../../../components/Navigation'
 import Footer from '../../../components/Footer'
 import { getPostBySlug, getRelatedPosts } from '@/lib/blog'
+import ArticleViewTracker from '../../../components/ArticleViewTracker'
+import ArticleViewCount from '../../../components/ArticleViewCount'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
@@ -79,6 +81,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-primary-50 to-neutral-100">
       <Navigation />
+      <ArticleViewTracker slug={slug} />
 
       {/* Article Header */}
       <article className="pt-20 pb-8 lg:pt-24 lg:pb-12">
@@ -104,6 +107,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 {post.category}
               </span>
               <span className="text-neutral-500 text-sm">{post.readingTime} min read</span>
+              <ArticleViewCount slug={slug} initialCount={post.viewCount} />
               <span className="text-neutral-500 text-sm">
                 {formatDate(post.date)}
               </span>

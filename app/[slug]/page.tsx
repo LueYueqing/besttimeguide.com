@@ -9,6 +9,7 @@ import { getPostBySlug, getAllPosts, getRelatedPosts, type BlogPost } from '@/li
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import ArticleViewTracker from '../../components/ArticleViewTracker'
+import ArticleViewCount from '../../components/ArticleViewCount'
 import EditArticleButton from '../../components/EditArticleButton'
 import DownloadPDFButton from '../../components/DownloadPDFButton'
 import {
@@ -276,7 +277,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </h1>
 
               {/* 文章元信息 */}
-              <div className="flex items-center gap-4 mb-6 text-sm text-neutral-600 border-b border-neutral-200 pb-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6 text-sm text-neutral-600 border-b border-neutral-200 pb-4">
                 <div className="flex items-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -290,6 +291,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   </svg>
                   <span>{post.readingTime} min read</span>
                 </div>
+                <span>•</span>
+                <ArticleViewCount slug={slug} initialCount={post.viewCount} />
                 <span>•</span>
                 <div className="flex items-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -510,6 +513,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       <span className="text-neutral-600">Reading Time</span>
                       <span className="font-medium text-neutral-900">{post.readingTime} min</span>
                     </div>
+                    <ArticleViewCount slug={slug} initialCount={post.viewCount} variant="row" />
                     <div className="flex justify-between">
                       <span className="text-neutral-600">Published</span>
                       <span className="font-medium text-neutral-900">{formatDate(post.date)}</span>

@@ -12,11 +12,16 @@ export default function ArticleViewTracker({ slug }: { slug: string }) {
 
         const incrementView = async () => {
             try {
-                await fetch(`/api/articles/${slug}/view`, {
+                const response = await fetch(`/api/articles/${slug}/view`, {
                     method: 'POST',
                 })
-                // 标记为已访问
+                const data = await response.json()
                 sessionStorage.setItem(viewedKey, 'true')
+                if (data?.success && typeof data.views === 'number') {
+                    window.dispatchEvent(new CustomEvent('article-view-counted', {
+                        detail: { slug, views: data.views },
+                    }))
+                }
             } catch (error) {
                 console.error('Failed to track view:', error)
             }

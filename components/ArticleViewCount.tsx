@@ -5,11 +5,9 @@ import { useEffect, useState } from 'react'
 export default function ArticleViewCount({
   slug,
   initialCount,
-  variant = 'inline',
 }: {
   slug: string
   initialCount: number
-  variant?: 'inline' | 'row'
 }) {
   const [count, setCount] = useState(initialCount)
 
@@ -25,15 +23,6 @@ export default function ArticleViewCount({
   }, [slug])
 
   const formatted = count.toLocaleString('en-US')
-
-  if (variant === 'row') {
-    return (
-      <div className="flex justify-between">
-        <span className="text-neutral-600">Views</span>
-        <span className="font-medium text-neutral-900">{formatted}</span>
-      </div>
-    )
-  }
 
   return (
     <div className="flex items-center gap-2">

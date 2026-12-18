@@ -238,7 +238,7 @@ export default function FAQPage() {
                       <div>
                         <p className="font-semibold text-info-600 mb-2">📚 Wide Coverage</p>
                         <ul className="list-disc pl-4 text-sm space-y-1">
-                          <li>500+ timing guides</li>
+                          <li>190+ timing guides</li>
                           <li>5 core categories</li>
                           <li>International coverage</li>
                           <li>Diverse topics and scenarios</li>
@@ -265,7 +265,7 @@ export default function FAQPage() {
                       <div className="text-center">
                         <div className="w-12 h-12 bg-success-100 text-success-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">🌍</div>
                         <h4 className="font-semibold mb-2">Comprehensive</h4>
-                        <p className="text-sm">500+ guides covering all aspects</p>
+                        <p className="text-sm">190+ guides across five categories</p>
                       </div>
                     </div>
                   </div>

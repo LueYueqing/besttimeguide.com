@@ -95,9 +95,9 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
-              <div className="text-4xl lg:text-5xl font-black text-primary-600 mb-3">500+</div>
+              <div className="text-4xl lg:text-5xl font-black text-primary-600 mb-3">190+</div>
               <p className="text-neutral-700 font-semibold">Timing Guides</p>
-              <p className="text-sm text-neutral-600">Covering all aspects of life</p>
+              <p className="text-sm text-neutral-600">Travel, posting, health, shopping, lifestyle</p>
             </div>
             <div className="text-center">
               <div className="text-4xl lg:text-5xl font-black text-primary-600 mb-3">5</div>

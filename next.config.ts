@@ -41,6 +41,11 @@ const nextConfig = {
       { source: '/best-time-to-visit-yellowstone', destination: '/best-time-to-visit-yellowstone-national-park', statusCode: 301 },
       { source: '/when-is-the-best-time-to-take-creatine', destination: '/best-time-to-take-creatine', statusCode: 301 },
       { source: '/best-time-to-go-to-japan', destination: '/best-time-to-visit-japan', statusCode: 301 },
+      { source: '/china-best-time-to-visit', destination: '/best-time-to-visit-china', statusCode: 301 },
+      { source: '/what-is-the-best-time-to-visit-china', destination: '/best-time-to-visit-china', statusCode: 301 },
+      { source: '/what-is-the-best-time-to-go-to-china', destination: '/best-time-to-visit-china', statusCode: 301 },
+      { source: '/what-is-the-best-time-of-year-to-visit-china', destination: '/best-time-to-visit-china', statusCode: 301 },
+      { source: '/best-time-to-visit-tibet-china-90', destination: '/best-time-to-visit-tibet', statusCode: 301 },
       // Legacy / alternate slugs → primary keyword URLs
       {
         source: '/best-time-to-go-to-thailand',

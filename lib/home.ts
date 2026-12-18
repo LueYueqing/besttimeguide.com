@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { getPostsByCategory } from './blog'
+import { prisma } from './prisma'
 import { 
   getBestPostsForCurrentSeason, 
   getBestPostsForCurrentMonth, 
@@ -18,6 +19,8 @@ export interface HomePageData {
   seasonPosts: TimeBasedPost[]
   monthPosts: TimeBasedPost[]
   weekPosts: TimeBasedPost[]
+  publishedCount: number
+  categoryCounts: Record<string, number>
 }
 
 /**
@@ -31,7 +34,7 @@ export interface HomePageData {
 export const getHomePageData = unstable_cache(
   async (): Promise<HomePageData> => {
     // 并发获取所有数据
-    const [travelPosts, socialMediaPosts, healthPosts, seasonPosts, monthPosts, weekPosts] = 
+    const [travelPosts, socialMediaPosts, healthPosts, seasonPosts, monthPosts, weekPosts, publishedCount, grouped] = 
       await Promise.all([
         getPostsByCategory('travel').then((posts) => posts.slice(0, 4)),
         getPostsByCategory('social-media').then((posts) => posts.slice(0, 4)),
@@ -39,7 +42,21 @@ export const getHomePageData = unstable_cache(
         getBestPostsForCurrentSeason(4),
         getBestPostsForCurrentMonth(4),
         getBestPostsForCurrentWeek(4),
+        prisma.article.count({ where: { published: true } }),
+        prisma.article.groupBy({
+          by: ['categoryId'],
+          where: { published: true },
+          _count: { _all: true },
+        }),
       ])
+
+    const categories = await prisma.category.findMany({ select: { id: true, slug: true } })
+    const byId = Object.fromEntries(categories.map((c) => [c.id, c.slug]))
+    const categoryCounts: Record<string, number> = {}
+    for (const row of grouped) {
+      const slug = byId[row.categoryId]
+      if (slug) categoryCounts[slug] = row._count._all
+    }
 
     return {
       travelPosts,
@@ -48,6 +65,8 @@ export const getHomePageData = unstable_cache(
       seasonPosts,
       monthPosts,
       weekPosts,
+      publishedCount,
+      categoryCounts,
     }
   },
   ['home-page-data'],

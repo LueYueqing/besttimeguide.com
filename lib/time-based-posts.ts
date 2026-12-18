@@ -51,6 +51,23 @@ function parseTags(tags: string | null | undefined): string[] {
   }
 }
 
+function isTimingGuide(slug: string, title: string): boolean {
+  const hay = `${slug} ${title}`.toLowerCase()
+  return /best-time|best time|when-is|when is|when to|best day|best month/.test(hay)
+}
+
+function toTimeBasedPost(article: any): TimeBasedPost {
+  return {
+    id: article.id,
+    slug: article.slug,
+    title: article.title,
+    description: article.description || '',
+    category: article.category.name,
+    coverImage: article.coverImage,
+    viewCount: article.viewCount,
+  }
+}
+
 // 获取本季最佳文章
 export async function getBestPostsForCurrentSeason(limit: number = 4): Promise<TimeBasedPost[]> {
   try {
@@ -74,20 +91,14 @@ export async function getBestPostsForCurrentSeason(limit: number = 4): Promise<T
             { viewCount: 'desc' },
             { publishedAt: 'desc' },
           ],
-          take: limit,
+          take: Math.max(limit * 4, 12),
         })
         
         return articles
           .filter((article: any) => parseTags(article.tags).includes(seasonTag))
-          .map((article: any) => ({
-            id: article.id,
-            slug: article.slug,
-            title: article.title,
-            description: article.description || '',
-            category: article.category.name,
-            coverImage: article.coverImage,
-            viewCount: article.viewCount,
-          }))
+          .filter((article: any) => isTimingGuide(article.slug, article.title))
+          .slice(0, limit)
+          .map(toTimeBasedPost)
       },
       [`season-posts-${season}`],
       {
@@ -126,20 +137,14 @@ export async function getBestPostsForCurrentMonth(limit: number = 4): Promise<Ti
             { viewCount: 'desc' },
             { publishedAt: 'desc' },
           ],
-          take: limit,
+          take: Math.max(limit * 4, 12),
         })
         
         return articles
           .filter((article: any) => parseTags(article.tags).includes(monthTag))
-          .map((article: any) => ({
-            id: article.id,
-            slug: article.slug,
-            title: article.title,
-            description: article.description || '',
-            category: article.category.name,
-            coverImage: article.coverImage,
-            viewCount: article.viewCount,
-          }))
+          .filter((article: any) => isTimingGuide(article.slug, article.title))
+          .slice(0, limit)
+          .map(toTimeBasedPost)
       },
       [`month-posts-${month}`],
       {
@@ -178,20 +183,14 @@ export async function getBestPostsForCurrentWeek(limit: number = 4): Promise<Tim
             { viewCount: 'desc' },
             { publishedAt: 'desc' },
           ],
-          take: limit,
+          take: Math.max(limit * 4, 12),
         })
         
         return articles
           .filter((article: any) => parseTags(article.tags).includes(weekTag))
-          .map((article: any) => ({
-            id: article.id,
-            slug: article.slug,
-            title: article.title,
-            description: article.description || '',
-            category: article.category.name,
-            coverImage: article.coverImage,
-            viewCount: article.viewCount,
-          }))
+          .filter((article: any) => isTimingGuide(article.slug, article.title))
+          .slice(0, limit)
+          .map(toTimeBasedPost)
       },
       [`week-posts-${weekNumber}`],
       {

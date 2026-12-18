@@ -18,7 +18,7 @@ const homeJsonLd = {
       name: 'BestTimeGuide',
       url: siteUrl,
       description:
-        'Guides for the best time to visit, post, travel, and buy, grouped by travel, social media, health, shopping, and lifestyle.',
+        'Best time to visit destinations worldwide, plus posting, health, shopping, and lifestyle timing guides.',
       inLanguage: 'en',
       publisher: { '@id': `${siteUrl}/#organization` },
       potentialAction: {
@@ -42,21 +42,21 @@ const homeJsonLd = {
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Best Time To Visit, Post, Travel & Buy | BestTimeGuide',
+    absolute: 'Best Time to Visit Destinations Worldwide | BestTimeGuide',
   },
   description:
-    'Best Time To visit, post, travel, and buy: seasonal travel windows, social posting hours, supplement timing, and shopping calendars, explained by category.',
+    'Find the best time to visit destinations by season, month, and country. Also browse when to post, take supplements, and buy with data-backed timing guides.',
   keywords: [
-    'best time to',
     'best time to visit',
+    'best time to visit in december',
+    'best time to visit usa',
     'best time to post',
     'best time to travel',
-    'best time to buy',
   ],
   openGraph: {
-    title: 'Best Time To Visit, Post, Travel & Buy | BestTimeGuide',
+    title: 'Best Time to Visit Destinations Worldwide | BestTimeGuide',
     description:
-      'Guides for the best time to visit, post, travel, and buy, grouped into travel, social media, health, shopping, and lifestyle.',
+      'Seasonal travel windows by destination, plus posting, health, shopping, and lifestyle timing guides.',
     type: 'website',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://besttimeguide.com',
     images: [
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Best Time To Visit, Post, Travel and Buy',
+        alt: 'Best Time to Visit Destinations Worldwide',
       },
     ],
   },
@@ -93,14 +93,21 @@ const trendingGuides = [
   { title: 'Best Time to Water Grass', href: '/best-time-to-water-grass', category: 'Lifestyle', searchVolume: '4.4K' },
 ]
 
-// Categories for Browse By Category section
-const browseCategories = [
-  { name: 'Travel', href: '/category/travel', count: '200+' },
-  { name: 'Social Media', href: '/category/social-media', count: '80+' },
-  { name: 'Health', href: '/category/health', count: '100+' },
-  { name: 'Shopping', href: '/category/shopping', count: '50+' },
-  { name: 'Lifestyle', href: '/category/lifestyle', count: '70+' },
+const browseCategoryMeta = [
+  { name: 'Travel', href: '/category/travel', slug: 'travel' },
+  { name: 'Social Media', href: '/category/social-media', slug: 'social-media' },
+  { name: 'Health', href: '/category/health', slug: 'health' },
+  { name: 'Shopping', href: '/category/shopping', slug: 'shopping' },
+  { name: 'Lifestyle', href: '/category/lifestyle', slug: 'lifestyle' },
 ]
+
+function CoverThumb({ title }: { title: string }) {
+  return (
+    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
+      <span className="sr-only">{title}</span>
+    </div>
+  )
+}
 
 export default async function HomePage() {
   // 从缓存获取首页数据（1小时缓存）
@@ -112,7 +119,16 @@ export default async function HomePage() {
     seasonPosts,
     monthPosts,
     weekPosts,
+    publishedCount,
+    categoryCounts,
   } = homeData
+
+  const browseCategories = browseCategoryMeta.map((category) => ({
+    ...category,
+    count: categoryCounts[category.slug] || 0,
+  }))
+  const hasTimeBased =
+    seasonPosts.length > 0 || monthPosts.length > 0 || weekPosts.length > 0
   
   // 获取当前时间信息
   const timeInfo = getCurrentTimeInfo()
@@ -128,73 +144,48 @@ export default async function HomePage() {
 
       {/* Main Content - wikiHow style */}
       <main className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Hero Section - wikiHow style */}
+        {/* Hero Section - focused on best time to visit */}
         <section className="mb-12 py-8">
           <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-6 text-center">
-            Best Time To Visit, Post, Travel, and Buy
+            Best Time to Visit Destinations Worldwide
           </h1>
           <div className="wikihow-text-standard text-lg max-w-3xl mx-auto space-y-4 text-left">
             <p>
-              Best Time To is the question this site answers: the best time to visit, the best time to post, the best time to travel, and the best time to buy. The best times to act change with weather, holidays, prices, and each app&apos;s audience. Use the best time for the job in front of you, then open the matching guide.
-            </p>
-            <p>
-              Travel covers when to go. Crowds, rain, and daylight decide the best time to visit Japan, Iceland, Italy, Hawaii, or Thailand.
+              Crowds, weather, and prices decide the best time to visit a place. Start with a destination guide, then refine by month or season when you need a narrower window.
             </p>
             <ul className="list-disc pl-6 space-y-1">
-              <li><Link href="/category/travel" className="text-primary-700 hover:underline">Travel timing guides</Link></li>
+              <li><Link href="/category/travel" className="text-primary-700 hover:underline">All travel timing guides</Link></li>
               <li><Link href="/best-time-to-visit-japan" className="text-primary-700 hover:underline">Best time to visit Japan</Link></li>
-              <li><Link href="/best-time-to-see-the-northern-lights-in-iceland" className="text-primary-700 hover:underline">Best time to see the northern lights in Iceland</Link></li>
+              <li><Link href="/best-time-to-visit-iceland" className="text-primary-700 hover:underline">Best time to visit Iceland</Link></li>
               <li><Link href="/best-time-to-visit-italy" className="text-primary-700 hover:underline">Best time to visit Italy</Link></li>
               <li><Link href="/best-time-to-visit-hawaii" className="text-primary-700 hover:underline">Best time to visit Hawaii</Link></li>
               <li><Link href="/best-time-to-visit-thailand" className="text-primary-700 hover:underline">Best time to visit Thailand</Link></li>
+              <li><Link href="/best-time-to-visit-china" className="text-primary-700 hover:underline">Best time to visit China</Link></li>
             </ul>
             <p>
-              Social media covers when to publish. The best times to post on Instagram or TikTok change by weekday.
+              Looking for another kind of timing? Use these category entries:
             </p>
             <ul className="list-disc pl-6 space-y-1">
-              <li><Link href="/category/social-media" className="text-primary-700 hover:underline">Social media timing guides</Link></li>
-              <li><Link href="/best-time-to-post-on-instagram" className="text-primary-700 hover:underline">Best time to post on Instagram</Link></li>
-              <li><Link href="/best-time-to-post-on-tiktok" className="text-primary-700 hover:underline">Best time to post on TikTok</Link></li>
-              <li><Link href="/best-time-to-post-on-instagram-on-friday" className="text-primary-700 hover:underline">Best time to post on Instagram on Friday</Link></li>
-            </ul>
-            <p>
-              Health covers when to take something. The best time for creatine or vitamin D depends on meals, training, and sunlight.
-            </p>
-            <ul className="list-disc pl-6 space-y-1">
-              <li><Link href="/category/health" className="text-primary-700 hover:underline">Health timing guides</Link></li>
-              <li><Link href="/best-time-to-take-creatine" className="text-primary-700 hover:underline">Best time to take creatine</Link></li>
-              <li><Link href="/best-time-to-take-vitamin-d" className="text-primary-700 hover:underline">Best time to take vitamin D</Link></li>
-            </ul>
-            <p>
-              Shopping covers when to pay. The best time to buy a car or plane tickets is a calendar window, not one secret hour.
-            </p>
-            <ul className="list-disc pl-6 space-y-1">
-              <li><Link href="/category/shopping" className="text-primary-700 hover:underline">Shopping timing guides</Link></li>
-              <li><Link href="/best-time-to-buy-a-car" className="text-primary-700 hover:underline">Best time to buy a car</Link></li>
-              <li><Link href="/best-time-to-buy-plane-tickets" className="text-primary-700 hover:underline">Best time to buy plane tickets</Link></li>
-            </ul>
-            <p>
-              Lifestyle covers ordinary jobs. When to water grass follows the weather and the lawn.
-            </p>
-            <ul className="list-disc pl-6 space-y-1">
-              <li><Link href="/category/lifestyle" className="text-primary-700 hover:underline">Lifestyle timing guides</Link></li>
-              <li><Link href="/best-time-to-water-grass" className="text-primary-700 hover:underline">Best time to water grass</Link></li>
+              <li><Link href="/category/social-media" className="text-primary-700 hover:underline">Best time to post</Link> — Instagram, TikTok, and weekday windows</li>
+              <li><Link href="/category/health" className="text-primary-700 hover:underline">Best time to take</Link> — supplements and daily routines</li>
+              <li><Link href="/category/shopping" className="text-primary-700 hover:underline">Best time to buy</Link> — cars, flights, and deal calendars</li>
+              <li><Link href="/category/lifestyle" className="text-primary-700 hover:underline">Lifestyle timing</Link> — watering, planting, and everyday jobs</li>
             </ul>
           </div>
 
-          {/* Quick Stats */}
+          {/* Quick Stats — real published counts */}
           <div className="wikihow-stats">
             <div className="wikihow-stat-item">
-              <div className="wikihow-stat-number">500+</div>
-              <div className="wikihow-stat-label">Expert Guides</div>
+              <div className="wikihow-stat-number">{publishedCount}</div>
+              <div className="wikihow-stat-label">Published Guides</div>
             </div>
             <div className="wikihow-stat-item">
-              <div className="wikihow-stat-number">1.5M+</div>
-              <div className="wikihow-stat-label">Monthly Searches</div>
+              <div className="wikihow-stat-number">{categoryCounts.travel || 0}</div>
+              <div className="wikihow-stat-label">Travel Guides</div>
             </div>
             <div className="wikihow-stat-item">
-              <div className="wikihow-stat-number">100%</div>
-              <div className="wikihow-stat-label">Data-Driven</div>
+              <div className="wikihow-stat-number">5</div>
+              <div className="wikihow-stat-label">Categories</div>
             </div>
           </div>
 
@@ -253,113 +244,97 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Time-Based Best Guides Section */}
-        <section className="mb-12">
-          <h2 className="wikihow-heading wikihow-heading-h2 mb-6">Best Time for Right Now</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Season Section */}
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-6 border-2 border-green-200">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="wikihow-heading wikihow-heading-h3 text-green-800">
-                  Best for {timeInfo.seasonName}
-                </h3>
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </div>
-              {seasonPosts.length > 0 ? (
-                <div className="space-y-3">
-                  {seasonPosts.map((post) => (
-                    <Link
-                      key={post.id}
-                      href={`/${post.slug}`}
-                      className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-green-400 border border-transparent transition-all"
-                    >
-                      <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2 group-hover:text-green-700">
-                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
-                      </h4>
-                      <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
-                        {post.description}
-                      </p>
-                    </Link>
-                  ))}
+        {/* Time-Based Best Guides — only render columns that have posts */}
+        {hasTimeBased && (
+          <section className="mb-12">
+            <h2 className="wikihow-heading wikihow-heading-h2 mb-6">Best Time for Right Now</h2>
+            <div className={`grid grid-cols-1 gap-6 ${[seasonPosts.length > 0, monthPosts.length > 0, weekPosts.length > 0].filter(Boolean).length > 1 ? 'md:grid-cols-2 lg:grid-cols-3' : ''}`}>
+              {seasonPosts.length > 0 && (
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-6 border-2 border-green-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="wikihow-heading wikihow-heading-h3 text-green-800">
+                      Best for {timeInfo.seasonName}
+                    </h3>
+                  </div>
+                  <div className="space-y-3">
+                    {seasonPosts.map((post) => (
+                      <Link
+                        key={post.id}
+                        href={`/${post.slug}`}
+                        className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-green-400 border border-transparent transition-all"
+                      >
+                        <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2">
+                          {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
+                        </h4>
+                        {post.description ? (
+                          <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
+                            {post.description}
+                          </p>
+                        ) : null}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <p className="wikihow-text-small text-neutral-600 italic">
-                  No {timeInfo.seasonName} recommendations yet
-                </p>
               )}
-            </div>
 
-            {/* Month Section */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 border-2 border-blue-200">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="wikihow-heading wikihow-heading-h3 text-blue-800">
-                  Best for {timeInfo.monthName}
-                </h3>
-                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-              {monthPosts.length > 0 ? (
-                <div className="space-y-3">
-                  {monthPosts.map((post) => (
-                    <Link
-                      key={post.id}
-                      href={`/${post.slug}`}
-                      className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-blue-400 border border-transparent transition-all"
-                    >
-                      <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2 group-hover:text-blue-700">
-                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
-                      </h4>
-                      <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
-                        {post.description}
-                      </p>
-                    </Link>
-                  ))}
+              {monthPosts.length > 0 && (
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 border-2 border-blue-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="wikihow-heading wikihow-heading-h3 text-blue-800">
+                      Best for {timeInfo.monthName}
+                    </h3>
+                  </div>
+                  <div className="space-y-3">
+                    {monthPosts.map((post) => (
+                      <Link
+                        key={post.id}
+                        href={`/${post.slug}`}
+                        className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-blue-400 border border-transparent transition-all"
+                      >
+                        <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2">
+                          {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
+                        </h4>
+                        {post.description ? (
+                          <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
+                            {post.description}
+                          </p>
+                        ) : null}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <p className="wikihow-text-small text-neutral-600 italic">
-                  No {timeInfo.monthName} recommendations yet
-                </p>
               )}
-            </div>
 
-            {/* Week Section */}
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 border-2 border-purple-200">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="wikihow-heading wikihow-heading-h3 text-purple-800">
-                  Best for This Week
-                </h3>
-                <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              {weekPosts.length > 0 ? (
-                <div className="space-y-3">
-                  {weekPosts.map((post) => (
-                    <Link
-                      key={post.id}
-                      href={`/${post.slug}`}
-                      className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-purple-400 border border-transparent transition-all"
-                    >
-                      <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2 group-hover:text-purple-700">
-                        {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
-                      </h4>
-                      <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
-                        {post.description}
-                      </p>
-                    </Link>
-                  ))}
+              {weekPosts.length > 0 && (
+                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 border-2 border-purple-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="wikihow-heading wikihow-heading-h3 text-purple-800">
+                      Best for This Week
+                    </h3>
+                  </div>
+                  <div className="space-y-3">
+                    {weekPosts.map((post) => (
+                      <Link
+                        key={post.id}
+                        href={`/${post.slug}`}
+                        className="block bg-white rounded-lg p-3 hover:shadow-md hover:border-purple-400 border border-transparent transition-all"
+                      >
+                        <h4 className="wikihow-link-standard font-semibold text-sm line-clamp-2">
+                          {formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
+                        </h4>
+                        {post.description ? (
+                          <p className="wikihow-text-small text-neutral-600 mt-1 line-clamp-2">
+                            {post.description}
+                          </p>
+                        ) : null}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <p className="wikihow-text-small text-neutral-600 italic">
-                  No weekly recommendations yet
-                </p>
               )}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Two Column Layout - wikiHow style */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -378,7 +353,7 @@ export default async function HomePage() {
                     <h3 className="wikihow-heading wikihow-heading-h3 mb-1 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors">
                       {category.name}
                     </h3>
-                    <p className="wikihow-text-small">{category.count} guides</p>
+                    <p className="wikihow-text-small">{category.count} guide{category.count === 1 ? '' : 's'}</p>
                   </Link>
                 ))}
               </div>
@@ -409,14 +384,7 @@ export default async function HomePage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
-                          <div className="text-neutral-400 text-center px-4">
-                            <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <p className="text-xs">Cover image coming soon</p>
-                          </div>
-                        </div>
+                        <CoverThumb title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} />
                       )}
                     </div>
                     <div className="p-4">
@@ -459,14 +427,7 @@ export default async function HomePage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
-                          <div className="text-neutral-400 text-center px-4">
-                            <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <p className="text-xs">Cover image coming soon</p>
-                          </div>
-                        </div>
+                        <CoverThumb title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} />
                       )}
                     </div>
                     <div className="p-4">
@@ -509,14 +470,7 @@ export default async function HomePage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
-                          <div className="text-neutral-400 text-center px-4">
-                            <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <p className="text-xs">Cover image coming soon</p>
-                          </div>
-                        </div>
+                        <CoverThumb title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} />
                       )}
                     </div>
                     <div className="p-4">
@@ -548,7 +502,7 @@ export default async function HomePage() {
               <div className="space-y-3">
                 <div className="flex items-center gap-2 wikihow-text-standard">
                   <span className="text-wikihow-linkHover font-bold">✓</span>
-                  <span><strong>Authoritative</strong> - 500+ data-driven guides</span>
+                  <span><strong>Authoritative</strong> - {publishedCount} published guides</span>
                 </div>
                 <div className="flex items-center gap-2 wikihow-text-standard">
                   <span className="text-wikihow-linkHover font-bold">✓</span>

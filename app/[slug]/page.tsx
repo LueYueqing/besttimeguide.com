@@ -143,6 +143,49 @@ function extractHeadings(content: string): Array<{ level: number; text: string; 
   return headings
 }
 
+function TableOfContents({
+  headings,
+  className,
+  summaryClassName,
+}: {
+  headings: Array<{ level: number; text: string; id: string }>
+  className: string
+  summaryClassName: string
+}) {
+  return (
+    <details
+      className={className}
+      {...(headings.length <= 6 ? { open: true } : {})}
+    >
+      <summary className={summaryClassName}>
+        <span>On this page</span>
+        <svg
+          className="w-4 h-4 flex-shrink-0 transition-transform group-open:rotate-180"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </summary>
+      <nav className="space-y-2 mt-4">
+        {headings.map((heading, index) => (
+          <a
+            key={index}
+            href={`#${heading.id}`}
+            className={`block text-sm hover:text-primary-600 transition-colors ${
+              heading.level === 2 ? 'text-neutral-700' : 'text-neutral-600 ml-4'
+            }`}
+          >
+            {heading.text}
+          </a>
+        ))}
+      </nav>
+    </details>
+  )
+}
+
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params
   // 使用 unstable_cache 和 cache tag，便于精确控制缓存
@@ -309,6 +352,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </div>
               )}
 
+              {/* 移动端目录：放在标题与摘要下方，让读者在开始阅读前就能看到章节导航 */}
+              {headings.length > 0 && (
+                <div className="lg:hidden">
+                  <TableOfContents
+                    headings={headings}
+                    className="group bg-neutral-50 border border-neutral-200 rounded-lg p-4 mb-6"
+                    summaryClassName="flex items-center justify-between text-base font-bold text-neutral-900 cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+                  />
+                </div>
+              )}
+
               {/* 文章内容 */}
               <div className="prose prose-lg max-w-none mb-8">
                 <ReactMarkdown
@@ -335,7 +389,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                         .replace(/\s+/g, '-')
                         .replace(/-+/g, '-')
                         .trim()
-                      return <h2 id={id} className="text-2xl font-bold text-neutral-900 mt-8 mb-4 pt-4 border-t border-neutral-200" {...props} />
+                      return <h2 id={id} className="text-2xl font-bold text-neutral-900 mt-8 mb-4 pt-4 border-t border-neutral-200 scroll-mt-20" {...props} />
                     },
                     h3: ({ node, ...props }) => {
                       const text = String(props.children)
@@ -345,7 +399,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                         .replace(/\s+/g, '-')
                         .replace(/-+/g, '-')
                         .trim()
-                      return <h3 id={id} className="text-xl font-bold text-neutral-900 mt-6 mb-3" {...props} />
+                      return <h3 id={id} className="text-xl font-bold text-neutral-900 mt-6 mb-3 scroll-mt-20" {...props} />
                     },
                     p: ({ node, ...props }) => <p className="text-neutral-700 mb-4 leading-relaxed text-base" {...props} />,
                     ul: ({ node, ...props }) => <ul className="list-disc list-outside mb-4 space-y-2 text-neutral-700 pl-6" {...props} />,
@@ -471,27 +525,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             {/* 右侧边栏 - WikiHow Style */}
             <aside className="lg:w-80 flex-shrink-0">
               <div className="sticky top-20 space-y-6">
-                {/* 目录 */}
+                {/* 桌面端目录；移动端使用摘要下方的可展开目录 */}
                 {headings.length > 0 && (
-                  <details
-                    className="bg-neutral-50 border border-neutral-200 rounded-lg p-6"
-                    {...(headings.length <= 6 ? { open: true } : {})}
-                  >
-                    <summary className="text-lg font-bold text-neutral-900 cursor-pointer">On this page</summary>
-                    <nav className="space-y-2 mt-4">
-                      {headings.map((heading, index) => (
-                        <a
-                          key={index}
-                          href={`#${heading.id}`}
-                          className={`block text-sm hover:text-primary-600 transition-colors ${
-                            heading.level === 2 ? 'text-neutral-700' : 'text-neutral-600 ml-4'
-                          }`}
-                        >
-                          {heading.text}
-                        </a>
-                      ))}
-                    </nav>
-                  </details>
+                  <TableOfContents
+                    headings={headings}
+                    className="group hidden lg:block bg-neutral-50 border border-neutral-200 rounded-lg p-6"
+                    summaryClassName="flex items-center justify-between text-lg font-bold text-neutral-900 cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+                  />
                 )}
 
                 {/* 下载PDF按钮 */}

@@ -22,6 +22,7 @@ import {
   officialSources,
   visibleTags,
 } from '@/lib/guide-seo'
+import { guideDescription } from '@/lib/guide-content'
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>
@@ -63,18 +64,12 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
   // 此时 postResult 一定是 BlogPost（已经过滤了错误情况）
   const post = postResult as BlogPost
-  const description =
-    (post.description || '')
-      .replace(/\s+/g, ' ')
-      .trim() ||
-    post.content.replace(/[#>*`\[\]()_-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155) ||
-    'Find the best time with BestTimeGuide expert timing guides.'
   const pageTitle = formatGuideTitle(post.title, post.updatedAt)
   const title =
     pageTitle.length > 60 ? `${pageTitle.slice(0, 59).trimEnd()}…` : pageTitle
   const pageUrl = `${SITE_URL}/${slug}`
   const image = post.coverImage || `${SITE_URL}/og-image.png`
-  const summary = description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description
+  const summary = guideDescription(post.description, post.content)
 
   return {
     title,
@@ -222,7 +217,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       {
         '@type': 'Article',
         headline: pageTitle,
-        description: post.description,
+        description: guideDescription(post.description, post.content),
         image,
         datePublished: post.date,
         dateModified: post.updatedAt,
@@ -256,13 +251,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     ],
   }
 
-  /* 
-   * 获取相关文章
-   * 使用 getRelatedPosts 替代原来的内存筛选
-   * 这个函数会：
-   * 1. 优先从数据库 ArticleRelation 表获取（高性能）
-   * 2. 如果没有关联数据，会自动触发计算并存入数据库（按权重：同分类 > 同标签）
-   */
   const relatedPosts = await getRelatedPosts(post.id)
 
   // 处理内容：移除第一个与文章标题相同的 h1 标题，避免重复显示

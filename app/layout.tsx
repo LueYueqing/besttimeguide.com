@@ -38,7 +38,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: appUrl,
     siteName: 'BestTimeGuide',
     title: 'BestTimeGuide - Find the Best Time for Everything',
     description: 'Expert guides on the best time to visit places, post on social media, take supplements, and more.',
@@ -69,9 +68,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    google: 'google-site-verification-code',
-  },
+  // Search Console ownership is verified through a DNS TXT record.
 }
 
 export default function RootLayout({

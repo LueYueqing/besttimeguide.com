@@ -457,23 +457,23 @@ export default async function HomePage() {
             {/* Trust Section - wikiHow style */}
             <div className="wikihow-sidebar-box">
               <h3 className="wikihow-sidebar-title">
-                BestTimeGuide is an award-winning website where trusted research and expert knowledge come together.
+                About BestTimeGuide
               </h3>
               <p className="wikihow-text-standard mb-4">
-                Since 2025, BestTimeGuide has helped millions of people find the best time for everything. We work with credentialed experts and data-driven research to create the most reliable timing guides on the Internet.
+                BestTimeGuide launched in 2025 to answer one kind of question: when is the best time? Our guides compare seasons, days, and times of day so you can plan with fewer guesses.
               </p>
               <div className="space-y-3">
                 <div className="flex items-center gap-2 wikihow-text-standard">
                   <span className="text-wikihow-linkHover font-bold">✓</span>
-                  <span><strong>Authoritative</strong> - {publishedCount} published guides</span>
+                  <span><strong>Free to read</strong> - {publishedCount} published guides</span>
                 </div>
                 <div className="flex items-center gap-2 wikihow-text-standard">
                   <span className="text-wikihow-linkHover font-bold">✓</span>
-                  <span><strong>Trustworthy</strong> - Expert-reviewed content</span>
+                  <span><strong>Quick answers</strong> - The recommended window up front</span>
                 </div>
                 <div className="flex items-center gap-2 wikihow-text-standard">
                   <span className="text-wikihow-linkHover font-bold">✓</span>
-                  <span><strong>Comprehensive</strong> - Covering all timing needs</span>
+                  <span><strong>Five topics</strong> - Travel, posting, health, shopping, and lifestyle</span>
                 </div>
               </div>
             </div>

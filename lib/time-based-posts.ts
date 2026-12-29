@@ -1,5 +1,6 @@
 import { prisma } from './prisma'
-import { unstable_cache } from 'next/cache'
+import { REDIRECTED_SLUGS } from './guide-seo'
+import { pickTimely, timelySlugs } from './timely-guides'
 import { resolveCoverImage } from './guide-covers'
 
 export interface TimeBasedPost {
@@ -69,141 +70,33 @@ function toTimeBasedPost(article: any): TimeBasedPost {
   }
 }
 
-// 获取本季最佳文章
-export async function getBestPostsForCurrentSeason(limit: number = 4): Promise<TimeBasedPost[]> {
+// 获取本季、本月、本周推荐文章（三栏不重复）
+export async function getTimelyPosts(limit: number = 4): Promise<{ season: TimeBasedPost[]; month: TimeBasedPost[]; week: TimeBasedPost[] }> {
   try {
-    const season = getCurrentSeason()
-    const seasonTag = `season-${season}`
-    
-    const getCachedSeasonPosts = unstable_cache(
-      async () => {
-        const articles = await prisma.article.findMany({
-          where: {
-            published: true,
-            publishedAt: { lte: new Date() },
-            tags: {
-              contains: seasonTag,
-            },
-          },
-          include: {
-            category: true,
-          },
-          orderBy: [
-            { viewCount: 'desc' },
-            { publishedAt: 'desc' },
-          ],
-          take: Math.max(limit * 4, 12),
-        })
-        
-        return articles
-          .filter((article: any) => parseTags(article.tags).includes(seasonTag))
-          .filter((article: any) => isTimingGuide(article.slug, article.title))
-          .slice(0, limit)
-          .map(toTimeBasedPost)
+    const time = getCurrentTimeInfo()
+    const articles = await prisma.article.findMany({
+      where: {
+        published: true,
+        publishedAt: { lte: new Date() },
+        slug: { notIn: REDIRECTED_SLUGS },
+        OR: [
+          { slug: { in: timelySlugs() } },
+          { tags: { contains: `season-${time.season}` } },
+          { tags: { contains: `month-${time.month}` } },
+        ],
       },
-      [`season-posts-${season}`],
-      {
-        tags: [`season-posts`, `season-posts-${season}`],
-        revalidate: 3600, // 缓存1小时
-      }
-    )
-    
-    return await getCachedSeasonPosts()
+      select: { id: true, slug: true, title: true, description: true, coverImage: true, viewCount: true, tags: true, category: { select: { name: true } } },
+      orderBy: [{ viewCount: 'desc' }, { publishedAt: 'desc' }],
+    })
+    const candidates = articles
+      .filter((article) => isTimingGuide(article.slug, article.title))
+      .map((article) => ({ ...toTimeBasedPost(article), tags: parseTags(article.tags) }))
+    const picked = pickTimely(candidates, time, limit)
+    const strip = (list: typeof candidates) => list.map(({ tags, ...post }) => post)
+    return { season: strip(picked.season), month: strip(picked.month), week: strip(picked.week) }
   } catch (error) {
-    console.error('Error fetching season posts:', error)
-    return []
-  }
-}
-
-// 获取本月最佳文章
-export async function getBestPostsForCurrentMonth(limit: number = 4): Promise<TimeBasedPost[]> {
-  try {
-    const month = getCurrentMonth()
-    const monthTag = `month-${month}`
-    
-    const getCachedMonthPosts = unstable_cache(
-      async () => {
-        const articles = await prisma.article.findMany({
-          where: {
-            published: true,
-            publishedAt: { lte: new Date() },
-            tags: {
-              contains: monthTag,
-            },
-          },
-          include: {
-            category: true,
-          },
-          orderBy: [
-            { viewCount: 'desc' },
-            { publishedAt: 'desc' },
-          ],
-          take: Math.max(limit * 4, 12),
-        })
-        
-        return articles
-          .filter((article: any) => parseTags(article.tags).includes(monthTag))
-          .filter((article: any) => isTimingGuide(article.slug, article.title))
-          .slice(0, limit)
-          .map(toTimeBasedPost)
-      },
-      [`month-posts-${month}`],
-      {
-        tags: [`month-posts`, `month-posts-${month}`],
-        revalidate: 3600, // 缓存1小时
-      }
-    )
-    
-    return await getCachedMonthPosts()
-  } catch (error) {
-    console.error('Error fetching month posts:', error)
-    return []
-  }
-}
-
-// 获取本周最佳文章
-export async function getBestPostsForCurrentWeek(limit: number = 4): Promise<TimeBasedPost[]> {
-  try {
-    const weekNumber = getCurrentWeekNumber()
-    const weekTag = `week-${weekNumber}`
-    
-    const getCachedWeekPosts = unstable_cache(
-      async () => {
-        const articles = await prisma.article.findMany({
-          where: {
-            published: true,
-            publishedAt: { lte: new Date() },
-            tags: {
-              contains: weekTag,
-            },
-          },
-          include: {
-            category: true,
-          },
-          orderBy: [
-            { viewCount: 'desc' },
-            { publishedAt: 'desc' },
-          ],
-          take: Math.max(limit * 4, 12),
-        })
-        
-        return articles
-          .filter((article: any) => parseTags(article.tags).includes(weekTag))
-          .filter((article: any) => isTimingGuide(article.slug, article.title))
-          .slice(0, limit)
-          .map(toTimeBasedPost)
-      },
-      [`week-posts-${weekNumber}`],
-      {
-        tags: [`week-posts`, `week-posts-${weekNumber}`],
-        revalidate: 3600, // 缓存1小时
-      }
-    )
-    
-    return await getCachedWeekPosts()
-  } catch (error) {
-    console.error('Error fetching week posts:', error)
-    return []
+    console.error('Error fetching timely posts:', error)
+    return { season: [], month: [], week: [] }
   }
 }
 

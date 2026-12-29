@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import { prisma } from '@/lib/prisma'
-import { SITE_URL, formatGuideTitle, parseAuthorId } from '@/lib/guide-seo'
+import { REDIRECTED_SLUGS, SITE_URL, formatGuideTitle, parseAuthorId } from '@/lib/guide-seo'
 
 interface AuthorPageProps {
   params: Promise<{ slug: string }>
@@ -18,7 +18,7 @@ async function getAuthor(id: number) {
       name: true,
       image: true,
       articles: {
-        where: { published: true },
+        where: { published: true, publishedAt: { lte: new Date() }, slug: { notIn: REDIRECTED_SLUGS } },
         orderBy: { publishedAt: 'desc' },
         select: { slug: true, title: true, description: true, updatedAt: true, publishedAt: true },
       },

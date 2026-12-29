@@ -90,8 +90,8 @@ export default function NotFound() {
             <div className="card p-8 max-w-4xl mx-auto">
               <h3 className="text-xl font-bold text-neutral-900 mb-6">Popular Pages</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Link href="/pricing" className="p-4 rounded-xl bg-neutral-50 hover:bg-primary-50 hover:text-primary-600 transition-all duration-200 font-medium">
-                  💎 Pricing Plans
+                <Link href="/search" className="p-4 rounded-xl bg-neutral-50 hover:bg-primary-50 hover:text-primary-600 transition-all duration-200 font-medium">
+                  🔍 Search Guides
                 </Link>
                 <Link href="/help/faq" className="p-4 rounded-xl bg-neutral-50 hover:bg-primary-50 hover:text-primary-600 transition-all duration-200 font-medium">
                   ❓ FAQ

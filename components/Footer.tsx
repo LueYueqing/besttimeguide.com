@@ -8,6 +8,7 @@ interface FooterProps {
 }
 
 export default function Footer({ variant = 'simple' }: FooterProps) {
+  const year = <span suppressHydrationWarning>{new Date().getFullYear()}</span>
   if (variant === 'full') {
     return (
       <footer className="wikihow-menu-bg text-white py-12">
@@ -95,7 +96,7 @@ export default function Footer({ variant = 'simple' }: FooterProps) {
           <div className="border-t border-white/20 pt-6 mt-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <p className="text-white/80 text-sm">
-                © 2025 BestTimeGuide. All rights reserved.
+                © {year} BestTimeGuide. All rights reserved.
               </p>
               <div className="flex items-center gap-2 text-white/60 text-xs">
                 <span>Build: {getBuildTimeFormatted()}</span>
@@ -144,7 +145,7 @@ export default function Footer({ variant = 'simple' }: FooterProps) {
 
           <div className="border-t border-white/20 pt-6">
             <p className="text-white/80 text-sm">
-              © 2025 BestTimeGuide. All rights reserved.
+              © {year} BestTimeGuide. All rights reserved.
             </p>
             <p className="text-white/60 text-xs mt-2">
               Build: {getBuildTimeFormatted()}

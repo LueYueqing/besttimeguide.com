@@ -1,10 +1,22 @@
+import canonicalRedirects from './canonical-redirects.json'
+
 export const SITE_URL = 'https://besttimeguide.com'
 
 const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'for', 'of', 'to', 'in', 'on', 'at', 'by', 'with', 'from'])
 
+const BRAND_CASING: Record<string, string> = {
+  coq10: 'CoQ10',
+  linkedin: 'LinkedIn',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  usa: 'USA',
+  uk: 'UK',
+}
+
 export function formatGuideTitle(title: string, modifiedAt?: string | null): string {
   const year = modifiedAt ? new Date(modifiedAt).getUTCFullYear() : NaN
-  let next = title.replace(/\s+/g, ' ').trim()
+  // Some imported titles kept a trailing search-volume column, e.g. "echinacea\t90".
+  let next = title.replace(/\t\s*\d+\s*$/, '').replace(/\s+/g, ' ').trim()
   next = next.replace(/\s+\/\s+/g, ': ')
   if (Number.isFinite(year)) {
     next = next.replace(/\b20\d{2}\b/g, String(year))
@@ -25,7 +37,7 @@ export function formatGuideTitle(title: string, modifiedAt?: string | null): str
       .join(' ')
   }
 
-  return next
+  return next.replace(/\b(coq10|linkedin|tiktok|youtube|usa|uk)\b/gi, (word) => BRAND_CASING[word.toLowerCase()])
 }
 
 export function authorPath(name: string, id: number): string {
@@ -84,51 +96,29 @@ export function extractFaq(content: string): FaqItem[] {
   const pattern = /###\s*(?:Q:\s*)?(.+?)\s*\n+A:\s*([\s\S]*?)(?=\n###\s|\n##\s|$)/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(content)) !== null) {
-    const question = match[1].replace(/\?*$/, '?').trim()
-    const answer = match[2].replace(/\s+/g, ' ').trim()
+    const question = match[1].replace(/\*\*/g, '').trim().replace(/\?*$/, '?')
+    const answer = match[2]
+      .split(/\n\s*(?:-{3,}|\*\*\*|!\[)/)[0]
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/\*\*/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
     if (!question || !answer || /\[content to be added\]/i.test(answer) || answer.length < 40) continue
     items.push({ question, answer })
   }
   return items
 }
 
-export const CANONICAL_REDIRECTS: Array<{ source: string; destination: string }> = [
-  { source: '/best-time-to-visit-lyon-france', destination: '/best-time-to-visit-lyon' },
-  { source: '/best-time-to-visit-moscow-russia', destination: '/best-time-to-visit-moscow' },
-  { source: '/best-time-to-see-northern-lights-in-iceland', destination: '/best-time-to-see-the-northern-lights-in-iceland' },
-  { source: '/best-place-and-time-to-see-northern-lights-in-iceland', destination: '/best-time-to-see-the-northern-lights-in-iceland' },
-  { source: '/iceland-best-time-to-visit-for-northern-lights', destination: '/best-time-to-see-the-northern-lights-in-iceland' },
-  { source: '/best-time-to-visit-iceland-to-see-northern-lights', destination: '/best-time-to-see-the-northern-lights-in-iceland' },
-  { source: '/best-time-topost-on-instagram-wednesday', destination: '/best-time-to-post-on-instagram' },
-  { source: '/best-days-and-times-to-post-on-instagram', destination: '/best-time-to-post-on-instagram' },
-  { source: '/best-times-to-post-on-instagram', destination: '/best-time-to-post-on-instagram' },
-  { source: '/when-is-the-best-time-to-post-on-instagram', destination: '/best-time-to-post-on-instagram' },
-  { source: '/whens-the-best-time-to-post-on-instagram', destination: '/best-time-to-post-on-instagram' },
-  { source: '/best-time-to-post-on-instagram-for-likes', destination: '/best-time-to-post-on-instagram' },
-  { source: '/best-time-to-post-on-instagram-today', destination: '/best-time-to-post-on-instagram' },
-  { source: '/best-time-to-post-on-instagram-on-a-friday', destination: '/best-time-to-post-on-instagram-on-friday' },
-  { source: '/best-time-to-post-on-instagram-on-a-monday', destination: '/best-time-to-post-on-instagram-on-monday' },
-  { source: '/best-time-to-post-on-instagram-on-a-tuesday', destination: '/best-time-to-post-on-instagram-on-tuesday' },
-  { source: '/best-time-to-post-on-instagram-on-a-wednesday', destination: '/best-time-to-post-on-instagram-on-wednesday' },
-  { source: '/best-time-to-post-in-instagram-on-wednesday', destination: '/best-time-to-post-on-instagram-on-wednesday' },
-  { source: '/best-time-to-post-instagram-on-wednesday', destination: '/best-time-to-post-on-instagram-on-wednesday' },
-  { source: '/best-time-to-post-on-instagram-wednesday', destination: '/best-time-to-post-on-instagram-on-wednesday' },
-  { source: '/best-time-to-post-on-wednesday-instagram', destination: '/best-time-to-post-on-instagram-on-wednesday' },
-  { source: '/best-time-to-post-on-wednesday-on-instagram', destination: '/best-time-to-post-on-instagram-on-wednesday' },
-  { source: '/best-time-to-post-on-instagram-on-a-thursday', destination: '/best-time-to-post-on-instagram-on-thursday' },
-  { source: '/best-time-to-post-on-a-thursday-instagram', destination: '/best-time-to-post-on-instagram-on-thursday' },
-  { source: '/best-time-to-post-on-instagram-on-a-saturday', destination: '/best-time-to-post-on-instagram-on-saturday' },
-  { source: '/best-time-to-post-in-instagram-on-saturday', destination: '/best-time-to-post-on-instagram-on-saturday' },
-  { source: '/best-time-to-upload-on-instagram-on-saturday', destination: '/best-time-to-post-on-instagram-on-saturday' },
-  { source: '/best-time-to-post-on-instagram-on-a-sunday', destination: '/best-time-to-post-on-instagram-on-sunday' },
-  { source: '/best-time-to-post-in-instagram-on-sunday', destination: '/best-time-to-post-on-instagram-on-sunday' },
-  { source: '/best-time-to-upload-on-instagram-on-sunday', destination: '/best-time-to-post-on-instagram-on-sunday' },
-  { source: '/best-time-to-visit-yellowstone', destination: '/best-time-to-visit-yellowstone-national-park' },
-  { source: '/when-is-the-best-time-to-take-creatine', destination: '/best-time-to-take-creatine' },
-  { source: '/best-time-to-go-to-japan', destination: '/best-time-to-visit-japan' },
-  { source: '/china-best-time-to-visit', destination: '/best-time-to-visit-china' },
-  { source: '/what-is-the-best-time-to-visit-china', destination: '/best-time-to-visit-china' },
-  { source: '/what-is-the-best-time-to-go-to-china', destination: '/best-time-to-visit-china' },
-  { source: '/what-is-the-best-time-of-year-to-visit-china', destination: '/best-time-to-visit-china' },
-  { source: '/best-time-to-visit-tibet-china-90', destination: '/best-time-to-visit-tibet' },
-]
+export const CANONICAL_REDIRECTS: Array<{ source: string; destination: string }> = canonicalRedirects
+
+export const REDIRECTED_SLUGS = CANONICAL_REDIRECTS.map((redirect) => redirect.source.slice(1))
+
+const redirectTargets = new Map(CANONICAL_REDIRECTS.map((redirect) => [redirect.source.slice(1), redirect.destination.slice(1)]))
+
+export function isRedirectedSlug(slug: string): boolean {
+  return redirectTargets.has(slug)
+}
+
+export function canonicalSlug(slug: string): string {
+  return redirectTargets.get(slug) || slug
+}

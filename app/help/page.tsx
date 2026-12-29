@@ -6,7 +6,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Help Center',
   description:
-    'Get help with BestTimeGuide: FAQs, tutorials, troubleshooting tips, and ways to contact support about timing guides.',
+    'Get help with BestTimeGuide: FAQs, browsing tips, and ways to contact support about timing guides.',
   keywords: 'besttimeguide help, timing guide FAQ, support, troubleshooting',
   alternates: {
     canonical: 'https://besttimeguide.com/help',
@@ -46,20 +46,20 @@ export default function HelpPage() {
       ],
     },
     {
-      title: 'Account & Plans',
-      icon: '💳',
+      title: 'Health & Everyday Timing',
+      icon: '⏰',
       articles: [
-        { title: 'Pricing overview', href: '/pricing' },
-        { title: 'Features', href: '/features' },
-        { title: 'API documentation', href: '/docs/api' },
-        { title: 'Contact support', href: '/help/contact' },
+        { title: 'Best time to take CoQ10', href: '/best-time-to-take-coq10' },
+        { title: 'Best time to take creatine', href: '/best-time-to-take-creatine' },
+        { title: 'Best time to buy a car', href: '/best-time-to-buy-a-car' },
+        { title: 'Best time to water grass', href: '/best-time-to-water-grass' },
       ],
     },
     {
-      title: 'Tutorials',
+      title: 'About the Site',
       icon: '📚',
       articles: [
-        { title: 'How to use timing guides', href: '/tutorials' },
+        { title: 'All guides', href: '/blog' },
         { title: 'FAQ', href: '/help/faq' },
         { title: 'About BestTimeGuide', href: '/about' },
         { title: 'Contact us', href: '/help/contact' },
@@ -87,8 +87,8 @@ export default function HelpPage() {
     {
       question: 'Are the guides free to read?',
       answer:
-        'Yes. Timing guides on BestTimeGuide are free to browse and read. Optional paid plans unlock advanced tools and API access.',
-      href: '/pricing',
+        'Yes. Timing guides on BestTimeGuide are free to browse and read. There are no subscriptions and no account is needed.',
+      href: '/help/faq',
     },
     {
       question: 'How often are guides updated?',
@@ -99,7 +99,7 @@ export default function HelpPage() {
     {
       question: 'How can I contact support?',
       answer:
-        'Use the contact form for account, billing, or content questions. We also keep an FAQ for common product questions.',
+        'Use the contact form to report an error, suggest a topic, or ask a question. We also keep an FAQ for common questions.',
       href: '/help/contact',
     },
   ]
@@ -112,7 +112,7 @@ export default function HelpPage() {
         <div className="hero-container text-center">
           <h1 className="hero-title fade-in-up">Help Center</h1>
           <p className="hero-subtitle fade-in-up">
-            Find answers about timing guides, browsing categories, plans, and support.
+            Find answers about timing guides, browsing categories, and contacting us.
           </p>
         </div>
       </section>
@@ -184,16 +184,16 @@ export default function HelpPage() {
                 <p className="text-neutral-700 text-sm">Answers about guides, categories, and using the site</p>
               </Link>
 
-              <Link href="/tutorials" className="card p-6 text-center hover:shadow-lg transition-shadow">
-                <div className="text-4xl mb-4">📚</div>
-                <h3 className="text-lg font-bold text-neutral-900 mb-2">Tutorials</h3>
-                <p className="text-neutral-700 text-sm">Step-by-step tips for getting the most from timing guides</p>
+              <Link href="/search" className="card p-6 text-center hover:shadow-lg transition-shadow">
+                <div className="text-4xl mb-4">🔍</div>
+                <h3 className="text-lg font-bold text-neutral-900 mb-2">Search</h3>
+                <p className="text-neutral-700 text-sm">Find a timing guide by destination, platform, or topic</p>
               </Link>
 
               <Link href="/help/contact" className="card p-6 text-center hover:shadow-lg transition-shadow">
                 <div className="text-4xl mb-4">💬</div>
                 <h3 className="text-lg font-bold text-neutral-900 mb-2">Contact Support</h3>
-                <p className="text-neutral-700 text-sm">Reach us for account, billing, or content questions</p>
+                <p className="text-neutral-700 text-sm">Reach us with corrections, suggestions, or questions</p>
               </Link>
             </div>
           </div>

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
 import { getAllPosts, getAllCategories } from '@/lib/blog'
+import { categoryPath, formatGuideTitle } from '@/lib/guide-seo'
 
 export const metadata: Metadata = {
   title: 'Blog',
@@ -41,8 +42,7 @@ export default async function BlogPage() {
           </h1>
           
           <p className="hero-subtitle fade-in-up">
-            Expert guides, tutorials, case studies, and industry insights to help you 
-            create effective QR codes for your business.
+            Browse every BestTimeGuide article on when to travel, post, take supplements, shop, and plan everyday tasks.
           </p>
         </div>
       </section>
@@ -74,7 +74,7 @@ export default async function BlogPage() {
                     </span>
                     <span className="text-neutral-500 text-xs">Featured</span>
                   </div>
-                  <h3 className="text-xl font-bold text-neutral-900 mb-2">{post.title}</h3>
+                  <h3 className="text-xl font-bold text-neutral-900 mb-2">{formatGuideTitle(post.title, post.updatedAt)}</h3>
                   <p className="text-neutral-700 text-sm mb-4">{post.description}</p>
                   <div className="flex items-center justify-between">
                     <span className="text-neutral-500 text-xs">{formatDate(post.date)}</span>
@@ -130,7 +130,7 @@ export default async function BlogPage() {
                     </span>
                         </div>
                       </div>
-                      <h3 className="text-2xl font-bold text-neutral-900 mb-2">{post.title}</h3>
+                      <h3 className="text-2xl font-bold text-neutral-900 mb-2">{formatGuideTitle(post.title, post.updatedAt)}</h3>
                       <p className="text-neutral-700 mb-4">{post.description}</p>
                       {post.tags.length > 0 && (
                         <div className="flex items-center gap-2 flex-wrap">
@@ -160,7 +160,7 @@ export default async function BlogPage() {
                         return (
                           <Link
                             key={category}
-                            href={`/blog?category=${encodeURIComponent(category)}`}
+                            href={categoryPath(category)}
                             className="flex items-center justify-between text-neutral-700 hover:text-primary-600 transition-colors"
                           >
                             <span>{category}</span>
@@ -174,15 +174,15 @@ export default async function BlogPage() {
 
                 {/* CTA */}
                 <div className="card p-6 bg-gradient-to-br from-primary-600 to-primary-700 text-white">
-                  <h3 className="text-lg font-bold mb-2">Start Creating QR Codes</h3>
+                  <h3 className="text-lg font-bold mb-2">Looking for Something Specific?</h3>
                   <p className="text-primary-100 text-sm mb-4">
-                    Put what you've learned into practice. Generate your first QR code in minutes.
+                    Search our guides by destination, platform, or topic.
                   </p>
                   <Link
-                    href="/"
+                    href="/search"
                     className="btn bg-white text-primary-600 hover:bg-neutral-50 btn-sm font-semibold inline-block"
                   >
-                    Get Started
+                    Search Guides
                   </Link>
                 </div>
               </div>

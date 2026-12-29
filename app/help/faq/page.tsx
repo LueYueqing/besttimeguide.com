@@ -40,7 +40,7 @@ export default function FAQPage() {
                 <div className="card p-6">
                   <h3 className="font-bold text-lg mb-3">What is besttimeguide.com?</h3>
                   <p className="text-neutral-600">
-                    besttimeguide.com is the most trusted timing guide site on the internet. We provide free, comprehensive guides 
+                    besttimeguide.com is a free timing guide site. We provide free, comprehensive guides 
                     that help you find the best time for everything - from travel and social media to health and shopping. 
                     Our guides are data-driven, combining search trends, price analysis, seasonal patterns, and expert advice.
                   </p>
@@ -170,21 +170,13 @@ export default function FAQPage() {
 
             {/* Security & Privacy */}
             <div className="mb-16">
-              <h2 className="text-2xl font-bold text-neutral-900 mb-8">Security & Privacy</h2>
+              <h2 className="text-2xl font-bold text-neutral-900 mb-8">Privacy</h2>
               <div className="space-y-6">
                 <div className="card p-6">
-                  <h3 className="font-bold text-lg mb-3">Is my data secure?</h3>
+                  <h3 className="font-bold text-lg mb-3">How does besttimeguide.com handle my data?</h3>
                   <p className="text-neutral-600">
-                    Absolutely. We use industry-standard encryption, secure data centers, and follow GDPR compliance. 
-                    Your QR codes and analytics data are protected with bank-level security.
-                  </p>
-                </div>
-
-                <div className="card p-6">
-                  <h3 className="font-bold text-lg mb-3">Do you store my QR code content?</h3>
-                  <p className="text-neutral-600">
-                    For static QR codes, content is processed locally and not stored on our servers. 
-                    For dynamic QR codes, we securely store the destination URL to enable editing and tracking features.
+                    You can read every guide without an account. Our <a href="/privacy" className="text-primary-600 underline">privacy policy</a> explains
+                    what information we collect and how we use it, and our <a href="/cookies" className="text-primary-600 underline">cookie policy</a> covers cookies.
                   </p>
                 </div>
               </div>
@@ -238,7 +230,7 @@ export default function FAQPage() {
                       <div>
                         <p className="font-semibold text-info-600 mb-2">📚 Wide Coverage</p>
                         <ul className="list-disc pl-4 text-sm space-y-1">
-                          <li>190+ timing guides</li>
+                          <li>Over 100 timing guides</li>
                           <li>5 core categories</li>
                           <li>International coverage</li>
                           <li>Diverse topics and scenarios</li>
@@ -265,7 +257,7 @@ export default function FAQPage() {
                       <div className="text-center">
                         <div className="w-12 h-12 bg-success-100 text-success-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">🌍</div>
                         <h4 className="font-semibold mb-2">Comprehensive</h4>
-                        <p className="text-sm">190+ guides across five categories</p>
+                        <p className="text-sm">Over 100 guides across five categories</p>
                       </div>
                     </div>
                   </div>

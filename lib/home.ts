@@ -1,12 +1,8 @@
 import { unstable_cache } from 'next/cache'
 import { getPostsByCategory } from './blog'
 import { prisma } from './prisma'
-import { 
-  getBestPostsForCurrentSeason, 
-  getBestPostsForCurrentMonth, 
-  getBestPostsForCurrentWeek,
-  TimeBasedPost 
-} from './time-based-posts'
+import { getTimelyPosts, TimeBasedPost } from './time-based-posts'
+import { REDIRECTED_SLUGS } from './guide-seo'
 import { BlogPost } from './blog'
 
 /**
@@ -33,19 +29,20 @@ export interface HomePageData {
  */
 export const getHomePageData = unstable_cache(
   async (): Promise<HomePageData> => {
+    // Count the same guides the sitemap lists.
+    const live = { published: true, publishedAt: { lte: new Date() }, slug: { notIn: REDIRECTED_SLUGS } }
+
     // 并发获取所有数据
-    const [travelPosts, socialMediaPosts, healthPosts, seasonPosts, monthPosts, weekPosts, publishedCount, grouped] = 
+    const [travelPosts, socialMediaPosts, healthPosts, timely, publishedCount, grouped] = 
       await Promise.all([
         getPostsByCategory('travel').then((posts) => posts.slice(0, 4)),
         getPostsByCategory('social-media').then((posts) => posts.slice(0, 4)),
         getPostsByCategory('health').then((posts) => posts.slice(0, 4)),
-        getBestPostsForCurrentSeason(4),
-        getBestPostsForCurrentMonth(4),
-        getBestPostsForCurrentWeek(4),
-        prisma.article.count({ where: { published: true } }),
+        getTimelyPosts(4),
+        prisma.article.count({ where: live }),
         prisma.article.groupBy({
           by: ['categoryId'],
-          where: { published: true },
+          where: live,
           _count: { _all: true },
         }),
       ])
@@ -62,14 +59,14 @@ export const getHomePageData = unstable_cache(
       travelPosts,
       socialMediaPosts,
       healthPosts,
-      seasonPosts,
-      monthPosts,
-      weekPosts,
+      seasonPosts: timely.season,
+      monthPosts: timely.month,
+      weekPosts: timely.week,
       publishedCount,
       categoryCounts,
     }
   },
-  ['home-page-data'],
+  ['home-page-data-v2'],
   {
     tags: ['home-page'],
     revalidate: 3600, // 缓存1小时

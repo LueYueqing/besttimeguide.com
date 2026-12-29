@@ -1,6 +1,7 @@
 import { resolveCoverImage } from '@/lib/guide-covers'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { CANONICAL_REDIRECTS, REDIRECTED_SLUGS } from '@/lib/guide-seo'
 
 // GET - 公开搜索API（只搜索已发布的文章）
 export async function GET(request: NextRequest) {
@@ -13,6 +14,7 @@ export async function GET(request: NextRequest) {
 
     const where: any = {
       published: true, // 只搜索已发布的文章
+      slug: { notIn: REDIRECTED_SLUGS },
       publishedAt: { lte: new Date() }, // 只搜索已到发布时间的文章
     }
 
@@ -24,6 +26,12 @@ export async function GET(request: NextRequest) {
         { description: { contains: searchTerm, mode: 'insensitive' } },
         { content: { contains: searchTerm, mode: 'insensitive' } },
       ]
+      // A merged guide's old wording should still find the page it moved to.
+      const term = searchTerm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      const merged = term
+        ? CANONICAL_REDIRECTS.filter((r) => r.source.includes(term)).map((r) => r.destination.slice(1))
+        : []
+      if (merged.length) where.OR.push({ slug: { in: merged } })
     }
 
     // 获取总数

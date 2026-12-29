@@ -1,17 +1,30 @@
 import type { Metadata } from 'next'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
+import { getHomePageData } from '@/lib/home'
+
+const description = 'Learn about BestTimeGuide, a free site that helps you find the best time to travel, post, take supplements, shop, and handle everyday tasks.'
 
 export const metadata: Metadata = {
   title: 'About Us',
-  description: 'Learn about besttimeguide.com - the most trusted timing guide site on the internet. We help you find the best time for everything with data-driven insights.',
+  description,
   keywords: 'about besttimeguide.com, best time guides, timing advice, when to do things',
   alternates: {
     canonical: 'https://besttimeguide.com/about',
   },
+  openGraph: {
+    type: 'website',
+    siteName: 'BestTimeGuide',
+    title: 'About BestTimeGuide',
+    description,
+    url: 'https://besttimeguide.com/about',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'About BestTimeGuide' }],
+  },
+  twitter: { card: 'summary_large_image', title: 'About BestTimeGuide', description, images: ['/og-image.png'] },
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { publishedCount } = await getHomePageData()
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-primary-50 to-neutral-100">
       {/* Navigation */}
@@ -87,15 +100,15 @@ export default function AboutPage() {
       <section className="section bg-gradient-primary">
         <div className="container">
           <div className="section-header">
-            <h2 className="section-title">Trusted Timing Guides</h2>
+            <h2 className="section-title">BestTimeGuide at a Glance</h2>
             <p className="section-subtitle">
-              Helping millions make better timing decisions
+              Free guides for everyday timing decisions
             </p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
-              <div className="text-4xl lg:text-5xl font-black text-primary-600 mb-3">190+</div>
+              <div className="text-4xl lg:text-5xl font-black text-primary-600 mb-3">{publishedCount}</div>
               <p className="text-neutral-700 font-semibold">Timing Guides</p>
               <p className="text-sm text-neutral-600">Travel, posting, health, shopping, lifestyle</p>
             </div>
@@ -125,7 +138,7 @@ export default function AboutPage() {
             <div className="section-header">
               <h2 className="section-title">Our Story</h2>
               <p className="section-subtitle">
-                How besttimeguide.com became the most trusted timing guide site on the internet
+                Why we built besttimeguide.com
               </p>
             </div>
 
@@ -169,10 +182,10 @@ export default function AboutPage() {
                     Now
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neutral-900 mb-3">Serving Millions</h3>
+                    <h3 className="text-xl font-bold text-neutral-900 mb-3">Where We Are Today</h3>
                     <p className="text-neutral-700 leading-relaxed">
                       Today, besttimeguide.com provides free, comprehensive timing guides covering travel, social media, 
-                      health, shopping, and lifestyle. Our goal is to help millions of people make better timing decisions 
+                      health, shopping, and lifestyle. Our goal is to help readers make better timing decisions 
                       by providing data-driven insights and expert advice, all completely free and accessible to everyone.
                     </p>
                   </div>

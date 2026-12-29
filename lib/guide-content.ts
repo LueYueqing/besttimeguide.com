@@ -1,4 +1,5 @@
 import { canonicalSlug, isRedirectedSlug } from './guide-seo'
+import { replaceInlineImages } from './guide-covers'
 
 /** Collapse doubled FAQ prefixes such as "### Q: Q:" and "A: **A:**". */
 export function cleanFaqPrefixes(content: string): string {
@@ -54,7 +55,7 @@ function rewriteRedirectedLinks(slug: string, content: string): string {
 }
 
 export function prepareGuideContent(slug: string, content: string): string {
-  return rewriteRedirectedLinks(slug, cleanFaqPrefixes(mergeContent(slug, content || '')))
+  return replaceInlineImages(rewriteRedirectedLinks(slug, cleanFaqPrefixes(mergeContent(slug, content || ''))))
 }
 
 function stripInline(text: string): string {

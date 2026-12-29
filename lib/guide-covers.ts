@@ -30,6 +30,21 @@ export function resolveCoverImage(coverImage: string | null | undefined): string
   return replacement ? `${SITE_URL}/covers/${replacement}.webp` : coverImage
 }
 
+/** Off-topic stock photos inside article bodies, keyed the same way as covers. */
+const INLINE_REPLACEMENTS: Record<string, { file: string; alt: string }> = {
+  '2025-12-27/best-time-to-post-on-instagram-on-tuesday-3-person-using-a-phone-to-post-a.jpg': {
+    file: 'social-instagram-feed',
+    alt: 'Hand holding a smartphone that shows an Instagram photo grid',
+  },
+}
+
+export function replaceInlineImages(content: string): string {
+  return content.replace(/!\[[^\]]*\]\(https?:\/\/[^)\s]+\/article\/([^)\s]+)\)/g, (match, key: string) => {
+    const replacement = INLINE_REPLACEMENTS[key]
+    return replacement ? `![${replacement.alt}](${SITE_URL}/covers/${replacement.file}.webp)` : match
+  })
+}
+
 interface ImageGuard {
   /** A stock photo is accepted only if its tags mention one of these. */
   relevant: RegExp

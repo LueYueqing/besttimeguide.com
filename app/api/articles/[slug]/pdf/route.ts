@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { prepareGuideContent } from '@/lib/guide-content'
 import { renderToBuffer } from '@react-pdf/renderer'
 import React from 'react'
 
@@ -117,7 +118,8 @@ export async function GET(
     const qrCodeData = await generateQRCode(articleUrl)
 
     // 提取并下载所有图片
-    const imageUrls = extractImageUrls(article.content || '')
+    const content = prepareGuideContent(article.slug, article.content || '')
+    const imageUrls = extractImageUrls(content)
     const imageMap = new Map<string, string>()
     
     // 并行下载所有图片
@@ -134,7 +136,7 @@ export async function GET(
     }
 
     // 替换 markdown 中的图片 URL 为 base64
-    const processedContent = replaceImageUrlsWithBase64(article.content || '', imageMap)
+    const processedContent = replaceImageUrlsWithBase64(content, imageMap)
 
     // 创建处理后的文章对象
     const processedArticle = {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
+import GuideCover from '@/components/GuideCover'
 import { AiTriggerWrapper } from '@/components/AiTriggerWrapper'
 import { getHomePageData } from '@/lib/home'
 import { getCurrentTimeInfo } from '@/lib/time-based-posts'
@@ -100,14 +101,6 @@ const browseCategoryMeta = [
   { name: 'Shopping', href: '/category/shopping', slug: 'shopping' },
   { name: 'Lifestyle', href: '/category/lifestyle', slug: 'lifestyle' },
 ]
-
-function CoverThumb({ title }: { title: string }) {
-  return (
-    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
-      <span className="sr-only">{title}</span>
-    </div>
-  )
-}
 
 export default async function HomePage() {
   // 从缓存获取首页数据（1小时缓存）
@@ -375,17 +368,7 @@ export default async function HomePage() {
                     className="group bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:shadow-md hover:border-wikihow-green-400 transition-all"
                   >
                     <div className="w-full h-48 bg-neutral-100 overflow-hidden">
-                      {post.coverImage ? (
-                        <img
-                          src={post.coverImage}
-                          alt={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
-                          width={750}
-                          height={500}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <CoverThumb title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} />
-                      )}
+                      <GuideCover src={post.coverImage} title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} category={post.category} />
                     </div>
                     <div className="p-4">
                       <h3 className="wikihow-heading wikihow-heading-h3 mb-2 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors line-clamp-2">
@@ -418,17 +401,7 @@ export default async function HomePage() {
                     className="group bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:shadow-md hover:border-wikihow-green-400 transition-all"
                   >
                     <div className="w-full h-48 bg-neutral-100 overflow-hidden">
-                      {post.coverImage ? (
-                        <img
-                          src={post.coverImage}
-                          alt={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
-                          width={750}
-                          height={500}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <CoverThumb title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} />
-                      )}
+                      <GuideCover src={post.coverImage} title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} category={post.category} />
                     </div>
                     <div className="p-4">
                       <h3 className="wikihow-heading wikihow-heading-h3 mb-2 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors line-clamp-2">
@@ -461,17 +434,7 @@ export default async function HomePage() {
                     className="group bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:shadow-md hover:border-wikihow-green-400 transition-all"
                   >
                     <div className="w-full h-48 bg-neutral-100 overflow-hidden">
-                      {post.coverImage ? (
-                        <img
-                          src={post.coverImage}
-                          alt={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)}
-                          width={750}
-                          height={500}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <CoverThumb title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} />
-                      )}
+                      <GuideCover src={post.coverImage} title={formatGuideTitle(post.title, 'updatedAt' in post ? post.updatedAt : undefined)} category={post.category} />
                     </div>
                     <div className="p-4">
                       <h3 className="wikihow-heading wikihow-heading-h3 mb-2 wikihow-link-standard group-hover:text-wikihow-linkHover transition-colors line-clamp-2">

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
+import GuideCover from '@/components/GuideCover'
 import { getPostsByTag, BlogPost } from '@/lib/blog'
 import { tagLabel } from '@/lib/topic-tags'
 
@@ -101,15 +102,7 @@ export default async function TagPage({ params }: TagPageProps) {
                 className="group bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:shadow-md hover:border-primary-300 transition-all"
               >
                 <div className="relative w-full h-48 bg-neutral-100">
-                  {post.coverImage ? (
-                    <img
-                      src={post.coverImage}
-                      alt={post.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-neutral-100 to-neutral-200" aria-hidden="true" />
-                  )}
+                  <GuideCover src={post.coverImage} title={post.title} category={post.category} />
                 </div>
                 <div className="p-4">
                   <div className="flex items-center gap-2 mb-2">

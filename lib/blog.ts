@@ -2,6 +2,7 @@ import { prisma } from './prisma'
 import { unstable_cache } from 'next/cache'
 import { CANONICAL_REDIRECTS } from './guide-seo'
 import { tagSlug, topicTags } from './topic-tags'
+import { resolveCoverImage } from './guide-covers'
 
 export interface BlogPost {
   id: number
@@ -43,7 +44,11 @@ function parseTags(tags: string | null | undefined): string[] {
 
 /** Public pages show topic tags; stored calendar tags remain in the database. */
 function withTopicTags(post: BlogPost): BlogPost {
-  return { ...post, tags: topicTags(post.slug, post.title, post.category, post.tags) }
+  return {
+    ...post,
+    tags: topicTags(post.slug, post.title, post.category, post.tags),
+    coverImage: resolveCoverImage(post.coverImage),
+  }
 }
 
 // 获取所有已发布的文章（供 sitemap / 列表使用）
@@ -153,7 +158,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null | { e
       readingTime: article.readingTime || calculateReadingTime(article.content),
       viewCount: article.viewCount || 0,
       featured: article.featured,
-      coverImage: article.coverImage,
+      coverImage: resolveCoverImage(article.coverImage),
       updatedAt: article.updatedAt.toISOString(),
       authorId: article.author.id,
       imageSizes: Object.fromEntries(
@@ -214,7 +219,7 @@ export async function getPostsByCategory(categorySlug: string): Promise<BlogPost
       readingTime: article.readingTime || calculateReadingTime(article.content),
       viewCount: article.viewCount || 0,
       featured: article.featured,
-      coverImage: article.coverImage,
+      coverImage: resolveCoverImage(article.coverImage),
       updatedAt: article.updatedAt.toISOString(),
       authorId: article.author.id,
     }))
@@ -273,7 +278,7 @@ export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
         readingTime: article.readingTime || calculateReadingTime(article.content),
         viewCount: article.viewCount || 0,
         featured: article.featured,
-        coverImage: article.coverImage,
+        coverImage: resolveCoverImage(article.coverImage),
         updatedAt: article.updatedAt.toISOString(),
         authorId: article.author.id,
       }))
@@ -391,7 +396,7 @@ export async function getRelatedPosts(
         readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
         viewCount: r.relatedArticle.viewCount || 0,
         featured: r.relatedArticle.featured,
-        coverImage: r.relatedArticle.coverImage,
+        coverImage: resolveCoverImage(r.relatedArticle.coverImage),
         updatedAt: r.relatedArticle.updatedAt.toISOString(),
         authorId: r.relatedArticle.author.id,
       }))
@@ -442,7 +447,7 @@ export async function getRelatedPosts(
       readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
       viewCount: r.relatedArticle.viewCount || 0,
       featured: r.relatedArticle.featured,
-      coverImage: r.relatedArticle.coverImage,
+      coverImage: resolveCoverImage(r.relatedArticle.coverImage),
       updatedAt: r.relatedArticle.updatedAt.toISOString(),
       authorId: r.relatedArticle.author.id,
     }))

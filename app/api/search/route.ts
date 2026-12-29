@@ -1,3 +1,4 @@
+import { resolveCoverImage } from '@/lib/guide-covers'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
       title: article.title,
       description: article.description || '',
       category: article.category.name,
-      coverImage: article.coverImage,
+      coverImage: resolveCoverImage(article.coverImage),
       publishedAt: article.publishedAt?.toISOString() || article.createdAt.toISOString(),
       viewCount: article.viewCount,
     }))

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Navigation from '../../components/Navigation'
 import Footer from '../../components/Footer'
+import GuideCover from '@/components/GuideCover'
 import ShareButtons from '../../components/ShareButtons'
 import ArticleFeedback from '../../components/ArticleFeedback'
 import { getPostBySlug, getAllPosts, getRelatedPosts, type BlogPost } from '@/lib/blog'
@@ -489,17 +490,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                         className="group bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:shadow-md hover:border-primary-300 transition-all"
                       >
                         <div className="w-full h-48 bg-neutral-100 overflow-hidden">
-                          {relatedPost.coverImage ? (
-                            <img
-                              src={relatedPost.coverImage}
-                              alt={formatGuideTitle(relatedPost.title, relatedPost.updatedAt)}
-                              width={750}
-                              height={500}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-neutral-100 to-neutral-200" aria-hidden="true" />
-                          )}
+                          <GuideCover src={relatedPost.coverImage} title={formatGuideTitle(relatedPost.title, relatedPost.updatedAt)} category={relatedPost.category} />
                         </div>
                         <div className="p-4">
                           <div className="flex items-center gap-2 mb-2">

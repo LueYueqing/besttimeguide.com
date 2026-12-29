@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { revalidateTag } from 'next/cache'
 import { processTagsFromAI, TAG_CONFIG } from '@/lib/extract-tags'
 import { generateAutoTimeTags } from '@/lib/auto-time-tags'
+import { hasImageGuard, searchCategoryImage } from '@/lib/guide-covers'
 
 // Vercel 运行时间设置：设置为 60 秒（Hobby 版最大值）
 export const maxDuration = 60
@@ -129,8 +130,8 @@ function refineKeywords(keywords: string): string {
   if (!keywords) return ''
   return keywords
     .replace(/best time to visit/gi, '')
-    .replace(/the /gi, '')
-    .replace(/a /gi, '')
+    .replace(/\bthe /gi, '')
+    .replace(/\ba /gi, '')
     .replace(/guide/gi, '')
     .replace(/visit/gi, '')
     .trim()
@@ -219,8 +220,11 @@ async function getNextPublishedAt(): Promise<Date> {
   return nextTime
 }
 
-async function searchImage(keywords: string, altText: string, articleTitle: string): Promise<string | null> {
+async function searchImage(keywords: string, altText: string, articleTitle: string, category = '', index = 0): Promise<string | null> {
   const cleanKeywords = refineKeywords(keywords)
+  if (hasImageGuard(category, articleTitle)) {
+    return searchCategoryImage(cleanKeywords, articleTitle, category, index)
+  }
   const isGenericAlt = /^image\s?\d+$/i.test(altText.trim())
   const cleanAlt = isGenericAlt ? '' : refineKeywords(altText)
   const titleWords = refineKeywords(articleTitle).split(' ').slice(0, 4).join(' ')
@@ -393,7 +397,7 @@ async function processArticles(): Promise<{
 
         const imagePromises = placeholders.map(async (placeholder) => {
           try {
-            const imageUrl = await searchImage(placeholder.keywords, placeholder.altText, article.title)
+            const imageUrl = await searchImage(placeholder.keywords, placeholder.altText, article.title, article.category.name, Math.max(placeholder.index - 1, 0))
             if (imageUrl) {
               const r2Result = await uploadImageToR2(imageUrl, placeholder.altText, placeholder.index - 1, article.slug)
               if (r2Result) {

@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
+import GuideCover from '@/components/GuideCover'
 
 interface SearchResult {
   id: number
@@ -130,15 +131,9 @@ function SearchContent() {
                       className="group block bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:shadow-md hover:border-wikihow-green-400 transition-all"
                     >
                       <div className="flex flex-col md:flex-row">
-                        {article.coverImage && (
-                          <div className="w-full md:w-48 h-48 md:h-auto bg-neutral-100 overflow-hidden flex-shrink-0">
-                            <img
-                              src={article.coverImage}
-                              alt={article.title}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        )}
+                        <div className="w-full md:w-48 h-48 md:h-auto bg-neutral-100 overflow-hidden flex-shrink-0">
+                          <GuideCover src={article.coverImage} title={article.title} category={article.category} />
+                        </div>
                         <div className="p-4 flex-1">
                           <div className="flex items-center gap-2 mb-2">
                             <span className="px-2 py-1 bg-wikihow-green-100 text-wikihow-green-800 text-xs rounded">

@@ -1,5 +1,6 @@
 import { prisma } from './prisma'
 import { unstable_cache } from 'next/cache'
+import { resolveCoverImage } from './guide-covers'
 
 export interface TimeBasedPost {
   id: number
@@ -63,7 +64,7 @@ function toTimeBasedPost(article: any): TimeBasedPost {
     title: article.title,
     description: article.description || '',
     category: article.category.name,
-    coverImage: article.coverImage,
+    coverImage: resolveCoverImage(article.coverImage),
     viewCount: article.viewCount,
   }
 }

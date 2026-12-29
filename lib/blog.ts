@@ -1,5 +1,7 @@
 import { prisma } from './prisma'
 import { unstable_cache } from 'next/cache'
+import { CANONICAL_REDIRECTS } from './guide-seo'
+import { tagSlug, topicTags } from './topic-tags'
 
 export interface BlogPost {
   id: number
@@ -39,14 +41,9 @@ function parseTags(tags: string | null | undefined): string[] {
   }
 }
 
-/** Normalize a tag or URL slug for case/space/hyphen-insensitive matching */
-function normalizeTagKey(tag: string): string {
-  return tag.toLowerCase().trim().replace(/[\s_]+/g, '-')
-}
-
-function articleHasTag(articleTags: string[], requestedTag: string): boolean {
-  const wanted = normalizeTagKey(requestedTag)
-  return articleTags.some((t) => normalizeTagKey(t) === wanted)
+/** Public pages show topic tags; stored calendar tags remain in the database. */
+function withTopicTags(post: BlogPost): BlogPost {
+  return { ...post, tags: topicTags(post.slug, post.title, post.category, post.tags) }
 }
 
 // 获取所有已发布的文章（供 sitemap / 列表使用）
@@ -95,7 +92,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
         revalidate: false, // 禁用自动刷新，只使用 on-demand revalidation
       }
     )
-    return await getCachedAllPosts()
+    return (await getCachedAllPosts()).map(withTopicTags)
   } catch (error) {
     console.error('Error fetching posts:', error)
     return []
@@ -151,7 +148,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null | { e
         : article.publishedAt || article.createdAt.toISOString(),
       author: article.author.name || article.author.email || 'besttimeguide.com Team',
       category: article.category.name,
-      tags: parseTags(article.tags),
+      tags: topicTags(article.slug, article.title, article.category.name, parseTags(article.tags)),
       content: article.content,
       readingTime: article.readingTime || calculateReadingTime(article.content),
       viewCount: article.viewCount || 0,
@@ -212,7 +209,7 @@ export async function getPostsByCategory(categorySlug: string): Promise<BlogPost
         : article.publishedAt || article.createdAt.toISOString(),
       author: article.author.name || article.author.email || 'besttimeguide.com Team',
       category: article.category.name,
-      tags: parseTags(article.tags),
+      tags: topicTags(article.slug, article.title, article.category.name, parseTags(article.tags)),
       content: article.content,
       readingTime: article.readingTime || calculateReadingTime(article.content),
       viewCount: article.viewCount || 0,
@@ -230,26 +227,27 @@ export async function getPostsByCategory(categorySlug: string): Promise<BlogPost
 // 根据标签获取文章（支持 slug / Title Case / 原始标签名）
 export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
   try {
-    const tagKey = normalizeTagKey(tag)
-    // DB contains is case-sensitive; try several variants then filter precisely
-    const containsCandidates = Array.from(
-      new Set([
-        tag,
-        tagKey,
-        tagKey.replace(/-/g, ' '),
-        tag.replace(/-/g, ' '),
-        tag.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-      ].filter(Boolean))
-    )
+    const tagKey = tagSlug(tag.replace(/%20/g, ' '))
+    const redirected = new Set(CANONICAL_REDIRECTS.map((redirect) => redirect.source.slice(1)))
+    const candidates = (
+      await prisma.article.findMany({
+        where: { published: true, publishedAt: { lte: new Date() } },
+        select: { id: true, slug: true, title: true, tags: true, category: { select: { name: true } } },
+      })
+    ).filter((article) => !redirected.has(article.slug))
+
+    const matches = (tags: string[]) => tags.some((t) => typeof t === 'string' && tagSlug(t) === tagKey)
+    let ids = candidates
+      .filter((a) => matches(topicTags(a.slug, a.title, a.category.name, parseTags(a.tags))))
+      .map((a) => a.id)
+    // Older /tag/<month> links still resolve through the stored tags.
+    if (ids.length === 0) {
+      ids = candidates.filter((a) => matches(parseTags(a.tags))).map((a) => a.id)
+    }
+    if (ids.length === 0) return []
 
     const articles = await prisma.article.findMany({
-      where: {
-        published: true,
-        publishedAt: { lte: new Date() },
-        OR: containsCandidates.map((candidate) => ({
-          tags: { contains: candidate },
-        })),
-      },
+      where: { id: { in: ids } },
       include: {
         category: true,
         author: true,
@@ -260,7 +258,6 @@ export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
     })
 
     return articles
-      .filter((article) => articleHasTag(parseTags(article.tags), tagKey))
       .map((article) => ({
         id: article.id,
         slug: article.slug,
@@ -317,18 +314,18 @@ export async function getAllTags(): Promise<string[]> {
       where: {
         published: true,
         publishedAt: { lte: new Date() },
-        tags: {
-          not: null,
-        },
       },
       select: {
+        slug: true,
+        title: true,
         tags: true,
+        category: { select: { name: true } },
       },
     })
 
     const allTags = new Set<string>()
     articles.forEach((article) => {
-      parseTags(article.tags).forEach((tag) => allTags.add(tag))
+      topicTags(article.slug, article.title, article.category.name, parseTags(article.tags)).forEach((tag) => allTags.add(tag))
     })
 
     return Array.from(allTags).sort()
@@ -389,7 +386,7 @@ export async function getRelatedPosts(
           : r.relatedArticle.publishedAt || r.relatedArticle.createdAt.toISOString(),
         author: r.relatedArticle.author.name || r.relatedArticle.author.email || 'besttimeguide.com Team',
         category: r.relatedArticle.category.name,
-        tags: parseTags(r.relatedArticle.tags),
+        tags: topicTags(r.relatedArticle.slug, r.relatedArticle.title, r.relatedArticle.category.name, parseTags(r.relatedArticle.tags)),
         content: r.relatedArticle.content,
         readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
         viewCount: r.relatedArticle.viewCount || 0,
@@ -440,7 +437,7 @@ export async function getRelatedPosts(
         : r.relatedArticle.publishedAt || r.relatedArticle.createdAt.toISOString(),
       author: r.relatedArticle.author.name || r.relatedArticle.author.email || 'besttimeguide.com Team',
       category: r.relatedArticle.category.name,
-      tags: parseTags(r.relatedArticle.tags),
+      tags: topicTags(r.relatedArticle.slug, r.relatedArticle.title, r.relatedArticle.category.name, parseTags(r.relatedArticle.tags)),
       content: r.relatedArticle.content,
       readingTime: r.relatedArticle.readingTime || calculateReadingTime(r.relatedArticle.content),
       viewCount: r.relatedArticle.viewCount || 0,

@@ -3,27 +3,29 @@
  * 基于文章标题、分类和内容智能生成时间标签
  */
 
-// 时间关键词映射
+import { tagSlug, topicTags } from './topic-tags'
+
+// 时间关键词映射（按整词匹配，避免 "may"、"photo"、"advice" 之类误判）
 const TIME_KEYWORDS = {
   // 季节关键词
-  spring: ['spring', 'cherry blossom', 'sakura', 'easter', 'bloom', 'floral', 'march', 'april', 'may'],
-  summer: ['summer', 'vacation', 'beach', 'holiday', 'hot', 'sun', 'swimming', 'june', 'july', 'august'],
-  autumn: ['autumn', 'fall', 'harvest', 'halloween', 'thanksgiving', 'leaf', 'foliage', 'september', 'october', 'november'],
-  winter: ['winter', 'snow', 'christmas', 'new year', 'ski', 'cold', 'ice', 'december', 'january', 'february'],
+  spring: ['spring', 'cherry blossom', 'sakura', 'march', 'april', 'may'],
+  summer: ['summer', 'june', 'july', 'august'],
+  autumn: ['autumn', 'fall foliage', 'fall colors', 'in fall', 'in the fall', 'halloween', 'thanksgiving', 'september', 'october', 'november'],
+  winter: ['winter', 'christmas', 'december', 'january', 'february'],
   
   // 月份关键词
-  january: ['january', 'new year', 'resolution', 'winter', 'cold'],
-  february: ['february', 'valentine', 'romantic', 'winter'],
-  march: ['march', 'spring', 'easter', 'cherry blossom'],
-  april: ['april', 'spring', 'easter', 'rain'],
-  may: ['may', 'spring', 'mother\'s day', 'memorial'],
-  june: ['june', 'summer', 'father\'s day', 'wedding'],
-  july: ['july', 'summer', 'independence', 'vacation'],
-  august: ['august', 'summer', 'hot', 'vacation'],
-  september: ['september', 'autumn', 'back to school', 'labor day'],
-  october: ['october', 'autumn', 'halloween', 'fall'],
-  november: ['november', 'autumn', 'thanksgiving', 'black friday'],
-  december: ['december', 'winter', 'christmas', 'holiday'],
+  january: ['january'],
+  february: ['february'],
+  march: ['march'],
+  april: ['april'],
+  may: ['may'],
+  june: ['june'],
+  july: ['july'],
+  august: ['august'],
+  september: ['september'],
+  october: ['october'],
+  november: ['november', 'black friday'],
+  december: ['december', 'christmas'],
   
   // 特定周数关键词（基于常见事件）
   week_47: ['thanksgiving', 'black friday'], // 11月下旬
@@ -44,15 +46,33 @@ const CATEGORY_TIME_TAGS: { [key: string]: string[] } = {
 /**
  * 从文本中提取时间标签
  */
+function mentions(lowerText: string, keyword: string): boolean {
+  return new RegExp(`\\b${keyword}\\b`).test(lowerText)
+}
+
+/** Drop the modal verb "may" and the verb "march" while keeping month usage. */
+function keepMonthUsage(text: string): string {
+  return text
+    .replace(/\b(may|march)\b/gi, (word, _w, offset: number) => {
+      const before = text.slice(Math.max(0, offset - 20), offset).toLowerCase()
+      const after = text.slice(offset + word.length, offset + word.length + 12).toLowerCase()
+      const isMonth =
+        /\b(in|early|mid|late|from|to|through|until|between|during|of)[\s-]+$/.test(before) ||
+        /^\s*(\d|[-–—]|to\s+(june|april|july|august|september|october))/.test(after) ||
+        (word[0] === 'M' && /[a-z,]\s+$/.test(before))
+      return isMonth ? word : ''
+    })
+}
+
 function extractTimeTagsFromText(text: string): string[] {
   const tags: Set<string> = new Set()
-  const lowerText = text.toLowerCase()
+  const lowerText = keepMonthUsage(text).toLowerCase()
 
   // 提取季节标签
   for (const [season, keywords] of Object.entries(TIME_KEYWORDS)) {
     // 跳过非季节键
     if (['spring', 'summer', 'autumn', 'winter'].includes(season)) {
-      if (keywords.some(keyword => lowerText.includes(keyword))) {
+      if (keywords.some(keyword => mentions(lowerText, keyword))) {
         tags.add(season)
       }
     }
@@ -63,7 +83,7 @@ function extractTimeTagsFromText(text: string): string[] {
                   'july', 'august', 'september', 'october', 'november', 'december']
   for (const month of months) {
     const keywords = (TIME_KEYWORDS as any)[month]
-    if (keywords && keywords.some((keyword: string) => lowerText.includes(keyword))) {
+    if (keywords && keywords.some((keyword: string) => mentions(lowerText, keyword))) {
       tags.add(month)
     }
   }
@@ -99,34 +119,6 @@ function getTimeTagsByCategory(categoryName: string): string[] {
 }
 
 /**
- * 获取当前时间的时间标签
- */
-function getCurrentTimeTags(): string[] {
-  const now = new Date()
-  const month = now.getMonth() + 1
-  const week = Math.ceil(now.getDate() / 7) + Math.floor(month * 4.33)
-  const weekOfYear = Math.min(week, 52)
-  
-  const tags: string[] = []
-  
-  // 季节（去掉前缀）
-  if (month >= 3 && month <= 5) tags.push('spring')
-  else if (month >= 6 && month <= 8) tags.push('summer')
-  else if (month >= 9 && month <= 11) tags.push('autumn')
-  else tags.push('winter')
-  
-  // 月份（去掉前缀）
-  const months = ['january', 'february', 'march', 'april', 'may', 'june',
-                  'july', 'august', 'september', 'october', 'november', 'december']
-  tags.push(months[month - 1])
-  
-  // 周数（保留前缀以区分具体周数）
-  tags.push(`week-${weekOfYear}`)
-  
-  return tags
-}
-
-/**
  * 智能生成时间标签
  * @param title 文章标题
  * @param content 文章内容
@@ -140,7 +132,10 @@ export function generateAutoTimeTags(
   categoryName: string = '',
   existingTags: string[] = []
 ): string[] {
-  const allText = `${title} ${content}`.toLowerCase()
+  const derived = topicTags(tagSlug(title.split(/[:|?(]| - | – /)[0]), title, categoryName).map(tagSlug)
+  // 发帖时段和服药时间与季节无关，只采用标题里明确写出的季节/月份
+  const timeOfDayTopic = derived.includes('social-media') || derived.includes('health')
+  const allText = timeOfDayTopic ? title : `${title}\n${content}`
   
   // 收集所有可能的时间标签
   const tagCandidates: Set<string> = new Set()
@@ -148,12 +143,6 @@ export function generateAutoTimeTags(
   // 1. 从标题和内容中提取（只提取实际在文本中提到的季节/月份）
   const textTags = extractTimeTagsFromText(allText)
   textTags.forEach(tag => tagCandidates.add(tag))
-  
-  // 2. 如果没有找到任何时间标签，添加当前时间标签
-  if (tagCandidates.size === 0) {
-    const currentTimeTags = getCurrentTimeTags()
-    currentTimeTags.forEach(tag => tagCandidates.add(tag))
-  }
   
   // 4. 合并现有标签（移除旧的时间标签，保留新的）
   const seasons = ['spring', 'summer', 'autumn', 'winter']
@@ -165,7 +154,7 @@ export function generateAutoTimeTags(
     !tag.startsWith('week-')
   )
   
-  const finalTags = [...nonTimeTags, ...Array.from(tagCandidates)]
+  const finalTags = [...derived, ...nonTimeTags, ...Array.from(tagCandidates)]
   
   // 去重
   return Array.from(new Set(finalTags))

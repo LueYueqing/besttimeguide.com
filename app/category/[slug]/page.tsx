@@ -211,13 +211,16 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
 
   // 获取该分类下的所有标签（用于标签云）
-  const categoryTags = new Set<string>()
+  const categoryTags = new Map<string, number>()
   posts.forEach((post) => {
     visibleTags(post.tags).forEach((tag) => {
-      categoryTags.add(tag)
+      if (tag.toLowerCase() === category.name.toLowerCase()) return
+      categoryTags.set(tag, (categoryTags.get(tag) || 0) + 1)
     })
   })
-  const sortedTags = Array.from(categoryTags).sort()
+  const sortedTags = Array.from(categoryTags.keys()).sort(
+    (a, b) => (categoryTags.get(b) || 0) - (categoryTags.get(a) || 0) || a.localeCompare(b)
+  )
 
   return (
     <div className="min-h-screen bg-white">
@@ -404,7 +407,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               <h2 className="text-2xl font-bold text-neutral-900 mb-6">Popular Tags in {category.name}</h2>
               <div className="flex flex-wrap gap-2">
                 {sortedTags.slice(0, 20).map((tag) => {
-                  const tagCount = posts.filter((post) => post.tags.includes(tag)).length
+                  const tagCount = categoryTags.get(tag) || 0
                   return (
                     <Link
                       key={tag}

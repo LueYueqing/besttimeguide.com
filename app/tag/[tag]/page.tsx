@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import { getPostsByTag, BlogPost } from '@/lib/blog'
+import { tagLabel } from '@/lib/topic-tags'
 
 export const dynamic = 'force-dynamic' // 强制动态渲染，不使用静态生成
 export const revalidate = false // 禁用自动刷新，只使用 on-demand revalidation
@@ -14,7 +15,7 @@ interface TagPageProps {
 
 export async function generateMetadata({ params }: TagPageProps): Promise<Metadata> {
   const { tag } = await params
-  const tagName = tag.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+  const tagName = tagLabel(tag)
   
   return {
     title: `${tagName} Articles | besttimeguide.com`,
@@ -47,15 +48,12 @@ function calculateReadingTime(content: string): number {
 
 export default async function TagPage({ params }: TagPageProps) {
   const { tag } = await params
-  const tagName = tag.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+  const tagName = tagLabel(tag)
   
   let posts: BlogPost[] = []
   try {
     // Match by URL slug (e.g. cherry-blossom) — tags in DB are usually lowercase slugs
     posts = await getPostsByTag(tag)
-    if (posts.length === 0 && tagName !== tag) {
-      posts = await getPostsByTag(tagName)
-    }
   } catch (error: any) {
     console.error(`Error fetching posts for tag ${tag}:`, error)
     const isDatabaseError = error?.code && ['P1001', 'P1002', 'P1003'].includes(error.code)

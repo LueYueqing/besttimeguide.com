@@ -25,6 +25,30 @@
   .wikihow-menu-bg {
     background-color: #93B874;
   }
+
+  /* wikiHow 页脚：浅绿背景配深绿文字，对比度 5.4:1（符合 WCAG AA） */
+  .footer-wikihow {
+    background-color: #93B874;
+    color: #1a3d1a;
+  }
+
+  .footer-wikihow-muted {
+    color: #1a3d1a;
+    opacity: 0.95;
+  }
+
+  .footer-wikihow-link {
+    color: #1a3d1a;
+    text-decoration: underline;
+    text-decoration-color: rgba(26, 61, 26, 0.45);
+    text-underline-offset: 3px;
+    transition: color 0.2s, text-decoration-color 0.2s;
+  }
+
+  .footer-wikihow-link:hover {
+    color: #0d260d;
+    text-decoration-color: #0d260d;
+  }
   
   /* wikiHow 次要区域背景 */
   .wikihow-secondary-bg {

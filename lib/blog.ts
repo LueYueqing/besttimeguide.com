@@ -233,57 +233,94 @@ export async function getPostsByCategory(categorySlug: string): Promise<BlogPost
 }
 
 // 根据标签获取文章（支持 slug / Title Case / 原始标签名）
+// 结果按标签缓存，并复用 all-posts 失效机制，避免每次请求全表扫描
 export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
+  const tagKey = tagSlug(tag.replace(/%20/g, ' '))
   try {
-    const tagKey = tagSlug(tag.replace(/%20/g, ' '))
-    const candidates = (
-      await prisma.article.findMany({
-        where: { published: true, publishedAt: { lte: new Date() } },
-        select: { id: true, slug: true, title: true, tags: true, category: { select: { name: true } } },
-      })
-    ).filter((article) => !isRedirectedSlug(article.slug))
+    const getCachedTagPosts = unstable_cache(
+      async () => {
+        const candidates = (
+          await prisma.article.findMany({
+            where: { published: true, publishedAt: { lte: new Date() } },
+            select: { id: true, slug: true, title: true, tags: true, category: { select: { name: true } } },
+          })
+        ).filter((article) => !isRedirectedSlug(article.slug))
 
-    const matches = (tags: string[]) => tags.some((t) => typeof t === 'string' && tagSlug(t) === tagKey)
-    let ids = candidates
-      .filter((a) => matches(topicTags(a.slug, a.title, a.category.name, parseTags(a.tags))))
-      .map((a) => a.id)
-    // Older /tag/<month> links still resolve through the stored tags.
-    if (ids.length === 0) {
-      ids = candidates.filter((a) => matches(parseTags(a.tags))).map((a) => a.id)
-    }
-    if (ids.length === 0) return []
+        const matches = (tags: string[]) => tags.some((t) => typeof t === 'string' && tagSlug(t) === tagKey)
+        let ids = candidates
+          .filter((a) => matches(topicTags(a.slug, a.title, a.category.name, parseTags(a.tags))))
+          .map((a) => a.id)
+        // Older /tag/<month> links still resolve through the stored tags.
+        if (ids.length === 0) {
+          ids = candidates.filter((a) => matches(parseTags(a.tags))).map((a) => a.id)
+        }
+        if (ids.length === 0) return []
 
-    const articles = await prisma.article.findMany({
-      where: { id: { in: ids } },
-      include: {
-        category: true,
-        author: true,
+        // Tag cards only need metadata; avoid loading full markdown bodies for every match.
+        const articles = await prisma.article.findMany({
+          where: { id: { in: ids } },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            description: true,
+            publishedAt: true,
+            createdAt: true,
+            updatedAt: true,
+            readingTime: true,
+            viewCount: true,
+            featured: true,
+            coverImage: true,
+            tags: true,
+            category: { select: { name: true } },
+            author: { select: { id: true, name: true, email: true } },
+          },
+          orderBy: {
+            publishedAt: 'desc',
+          },
+        })
+
+        const missingReadingTimeIds = articles.filter((a) => !a.readingTime).map((a) => a.id)
+        const readingTimeById = new Map<number, number>()
+        if (missingReadingTimeIds.length > 0) {
+          const bodies = await prisma.article.findMany({
+            where: { id: { in: missingReadingTimeIds } },
+            select: { id: true, content: true },
+          })
+          for (const body of bodies) {
+            readingTimeById.set(body.id, calculateReadingTime(body.content))
+          }
+        }
+
+        return articles
+          .map((article) => ({
+            id: article.id,
+            slug: article.slug,
+            title: article.title,
+            description: article.description || '',
+            date: article.publishedAt instanceof Date
+              ? article.publishedAt.toISOString()
+              : article.publishedAt || article.createdAt.toISOString(),
+            author: article.author.name || article.author.email || 'besttimeguide.com Team',
+            category: article.category.name,
+            tags: parseTags(article.tags),
+            content: '',
+            readingTime: article.readingTime || readingTimeById.get(article.id) || 1,
+            viewCount: article.viewCount || 0,
+            featured: article.featured,
+            coverImage: resolveCoverImage(article.coverImage),
+            updatedAt: article.updatedAt.toISOString(),
+            authorId: article.author.id,
+          }))
       },
-      orderBy: {
-        publishedAt: 'desc',
-      },
-    })
+      ['posts-by-tag', tagKey],
+      {
+        tags: ['all-posts', `tag-${tagKey}`],
+        revalidate: false,
+      }
+    )
 
-    return articles
-      .map((article) => ({
-        id: article.id,
-        slug: article.slug,
-        title: article.title,
-        description: article.description || '',
-        date: article.publishedAt instanceof Date
-          ? article.publishedAt.toISOString()
-          : article.publishedAt || article.createdAt.toISOString(),
-        author: article.author.name || article.author.email || 'besttimeguide.com Team',
-        category: article.category.name,
-        tags: parseTags(article.tags),
-        content: article.content,
-        readingTime: article.readingTime || calculateReadingTime(article.content),
-        viewCount: article.viewCount || 0,
-        featured: article.featured,
-        coverImage: resolveCoverImage(article.coverImage),
-        updatedAt: article.updatedAt.toISOString(),
-        authorId: article.author.id,
-      }))
+    return await getCachedTagPosts()
   } catch (error) {
     console.error(`Error fetching posts by tag ${tag}:`, error)
     return []

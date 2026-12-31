@@ -19,10 +19,10 @@ import {
   categoryPath,
   extractFaq,
   formatGuideTitle,
-  officialSources,
   visibleTags,
 } from '@/lib/guide-seo'
 import { guideDescription } from '@/lib/guide-content'
+import { guideMethodology } from '@/lib/guide-geo'
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>
@@ -207,7 +207,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const pageUrl = `${SITE_URL}/${slug}`
   const image = post.coverImage || `${SITE_URL}/og-image.png`
   const tags = visibleTags(post.tags)
-  const sources = officialSources(post.slug, post.category)
+  const methodology = guideMethodology(post.slug, post.category)
   const faq = extractFaq(post.content)
   const authorUrl = `${SITE_URL}${authorPath(post.author, post.authorId)}`
   const categoryUrl = `${SITE_URL}${categoryPath(post.category)}`
@@ -274,7 +274,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   // 目录只保留正文小标题。页内 H1 已经在页面顶部，再放进目录会和标题抢注意力。
-  const headings = extractHeadings(processedContent).filter((heading) => heading.level >= 2)
+  const headings = [
+    ...extractHeadings(processedContent).filter((heading) => heading.level >= 2),
+    { level: 2, text: 'Sources & Methodology', id: 'sources-and-methodology' },
+    { level: 2, text: 'What This Recommendation Means', id: 'what-this-recommendation-means' },
+  ]
 
   return (
     <div className="min-h-screen bg-white">
@@ -330,7 +334,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
-                  <span>{formatDate(post.date)}</span>
+                  <span>Published {formatDate(post.date)}</span>
+                </div>
+                <span>•</span>
+                <div className="flex items-center gap-2">
+                  <span>Updated {formatDate(post.updatedAt)}</span>
                 </div>
               </div>
 
@@ -430,23 +438,55 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </ReactMarkdown>
               </div>
 
-              {sources.length > 0 && (
-                <section className="border-t border-neutral-200 pt-6 mb-8">
-                  <h2 className="text-2xl font-bold text-neutral-900 mb-3">Official sources</h2>
-                  <p className="text-neutral-700 mb-3">
-                    Dates and conditions change. Check the current official guidance before you book or change a routine.
+              <section id="sources-and-methodology" className="border-t border-neutral-200 pt-6 mb-8">
+                <h2 className="text-2xl font-bold text-neutral-900 mb-3">Sources &amp; Methodology</h2>
+                <p className="text-sm text-neutral-600 mb-4">
+                  Last reviewed: <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>. Dates and conditions change, so check current official guidance before you book or change a routine.
+                </p>
+                <p className="text-neutral-700 mb-4">{methodology.dataBasis}</p>
+                <h3 className="text-lg font-bold text-neutral-900 mb-2">Data-supported vs. editorial judgment</h3>
+                <ul className="list-disc list-outside space-y-2 text-neutral-700 pl-6 mb-4">
+                  {methodology.evidenceNotes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+                {methodology.sources.length > 0 && (
+                  <>
+                    <h3 className="text-lg font-bold text-neutral-900 mb-2">Sources &amp; original links</h3>
+                    <ul className="list-disc list-outside space-y-2 text-neutral-700 pl-6">
+                      {methodology.sources.map((source) => (
+                        <li key={source.url}>
+                          <a href={source.url} className="text-primary-600 hover:text-primary-700 underline" rel="noopener noreferrer">
+                            {source.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {methodology.disclaimer && (
+                  <p className="mt-4 bg-amber-50 border-l-4 border-amber-500 p-3 text-sm text-neutral-800">
+                    {methodology.disclaimer}
                   </p>
-                  <ul className="list-disc list-outside space-y-2 text-neutral-700 pl-6">
-                    {sources.map((source) => (
-                      <li key={source.url}>
-                        <a href={source.url} className="text-primary-600 hover:text-primary-700 underline" rel="noopener noreferrer">
-                          {source.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+                )}
+              </section>
+
+              <section id="what-this-recommendation-means" className="border-t border-neutral-200 pt-6 mb-8">
+                <h2 className="text-2xl font-bold text-neutral-900 mb-3">What This Recommendation Means</h2>
+                <p className="text-neutral-700 mb-4">{methodology.recommendationScope}</p>
+                <h3 className="text-lg font-bold text-neutral-900 mb-2">Factors this guide does not include</h3>
+                <ul className="list-disc list-outside space-y-2 text-neutral-700 pl-6 mb-4">
+                  {methodology.excludedFactors.map((factor) => (
+                    <li key={factor}>{factor}</li>
+                  ))}
+                </ul>
+                <h3 className="text-lg font-bold text-neutral-900 mb-2">How to choose a time window for your own conditions</h3>
+                <ol className="list-decimal list-outside space-y-2 text-neutral-700 pl-6">
+                  {methodology.selectionSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </section>
 
               {/* 标签 */}
               {tags.length > 0 && (

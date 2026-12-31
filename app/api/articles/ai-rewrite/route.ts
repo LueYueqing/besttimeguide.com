@@ -106,7 +106,13 @@ Here are the must-visit places...
 1. Write in fluent, natural American English
 2. Follow Google's E-E-A-T principles (Experience, Expertise, Authoritativeness, Trustworthiness)
 3. Maintain a professional yet engaging tone
-4. Ensure factual accuracy (based on year 2024/2025 information)
+4. Ensure factual accuracy and state when underlying data was observed or reviewed instead of putting a year in the title
+5. Never fabricate sample sizes, statistics, or source URLs
+
+### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end, before the FAQ:
+1. **Sources & Methodology** - Link to original data sources or official guidance, state the coverage or observation period when known, and explicitly separate what is supported by cited data from editorial judgment. For social media benchmarks state the platform, sample size, and observation period if reported; for health guidance cite peer-reviewed or professional sources and note evidence strength plus a non-medical disclaimer.
+2. **What This Recommendation Means** - State the applicable region, season, or audience scope, the factors not included, that the window is a general reference rather than a guarantee, and numbered steps for choosing a window for the reader's own conditions.
 
 ### SEO Optimization
 1. Use a clear heading structure (H1, H2, H3)
@@ -119,8 +125,10 @@ Here are the must-visit places...
 2. Section 1: Core information (with an image placeholder at the start)
 3. Section 2: Deep dive or practical tips (with an image placeholder at the start)
 4. Section 3: Additional context or related advice
-5. FAQ (3-5 common questions)
-6. Conclusion
+5. Sources & Methodology
+6. What This Recommendation Means
+7. FAQ (3-5 common questions)
+8. Conclusion
 
 **FINAL REMINDER:** Your article MUST include 3-5 image placeholders in the format \`![alt text](IMAGE_PLACEHOLDER_N(keywords))\`. Articles without image placeholders will be rejected.
 

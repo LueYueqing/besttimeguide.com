@@ -1,6 +1,6 @@
 const BODY = `# BestTimeGuide
 
-> Discover the best time to visit places, post on social media, take supplements, buy products, and more. Expert guides with data-driven insights.
+> BestTimeGuide covers the best time to travel, post on social media, take supplements, buy products, and handle everyday routines, with sources and methodology on every guide.
 
 BestTimeGuide publishes timing guides for travel, social media, health, shopping, and everyday decisions.
 
@@ -16,6 +16,7 @@ BestTimeGuide publishes timing guides for travel, social media, health, shopping
 - [Best Time to Visit Japan](https://besttimeguide.com/best-time-to-visit-japan): When to go to Japan
 - [Best Time to Post on Instagram](https://besttimeguide.com/best-time-to-post-on-instagram): When to publish on Instagram
 - [Best Time to Post on TikTok](https://besttimeguide.com/best-time-to-post-on-tiktok): When to publish on TikTok
+- [Common Questions](https://besttimeguide.com/common-questions): Direct answers to the most frequent timing questions
 - [About](https://besttimeguide.com/about): What BestTimeGuide covers
 - [Help](https://besttimeguide.com/help): How to use the guides
 

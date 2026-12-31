@@ -302,10 +302,47 @@ After the Markdown content, you MUST include a list of relevant entities/tags th
 Respond with the Markdown content followed by the tags as shown above.`
 }
 
+// GEO 要求：让新生成文章自带可核验来源、方法说明与适用范围
+const GEO_REQUIREMENTS: Record<string, string> = {
+  travel: `### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end of the article, before the FAQ:
+1. **Sources & Methodology** - Link to official destination/tourism sources, describe the seasonal climate, crowd, and price signals used and their coverage period, and clearly separate cited findings from editorial judgment. Include a month-by-month weather, crowd, and price overview where the destination supports it.
+2. **What This Recommendation Means** - State which regions or seasons the window covers, what factors are excluded (exact dates, holidays, live prices), that it is a general reference, and numbered steps for choosing dates for the reader's own trip.
+Do not fabricate sample sizes, statistics, or URLs, and do not put a year in the title; state when the data was observed or last reviewed instead.`,
+
+  'social-media': `### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end of the article, before the FAQ:
+1. **Sources & Methodology** - Link to the original studies or platform resources behind any posting-time claim. For each benchmark, state the platform, sample size, and observation period when the source reports them; if unreported, say so explicitly. Separate published findings from editorial scheduling advice.
+2. **What This Recommendation Means** - State the audience and platform scope, what is excluded (your own analytics, follower time zones, algorithm changes), that no window guarantees engagement, and numbered steps for choosing and testing a window using your own analytics.
+Do not fabricate sample sizes, statistics, or URLs, and do not put a year in the title; state when the data was observed or last reviewed instead.`,
+
+  health: `### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end of the article, before the FAQ:
+1. **Sources & Methodology** - Cite peer-reviewed studies and professional or government position statements (such as NIH ODS, ISSN, or PubMed) with links. Note the strength and limits of the evidence (study design, population, whether timing was directly studied) and separate research findings from editorial routine suggestions.
+2. **What This Recommendation Means** - State the population and conditions covered, what is excluded (personal medications, medical conditions, dosing decisions), and numbered steps for adapting the advice with a healthcare professional.
+Always include the non-medical disclaimer. Do not fabricate sample sizes, statistics, or URLs, and do not put a year in the title; state when the evidence was last reviewed instead.`,
+
+  shopping: `### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end of the article, before the FAQ:
+1. **Sources & Methodology** - Link to official price or consumer sources where available, state the observation period for any price pattern, and separate verified data from editorial summaries of recurring retail cycles.
+2. **What This Recommendation Means** - State the region and retail assumptions, what is excluded (live inventory, local taxes, retailer-specific promotions), that sale dates are not guaranteed, and numbered steps for verifying the real total cost.
+Do not fabricate sample sizes, statistics, or URLs, and do not put a year in the title; state when the data was observed or last reviewed instead.`,
+
+  lifestyle: `### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end of the article, before the FAQ:
+1. **Sources & Methodology** - Link to official or established references where available, state the time frame behind any seasonal or routine claim, and separate sourced facts from editorial suggestions.
+2. **What This Recommendation Means** - State the region, season, and lifestyle scope, what is excluded (local conditions, personal schedules), that the timing is a general reference, and numbered steps for adapting it to the reader's own conditions.
+Do not fabricate sample sizes, statistics, or URLs, and do not put a year in the title; state when the information was last reviewed instead.`,
+}
+
 async function updateCategoryPrompts() {
-  console.log('开始更新分类 AI 提示词（带标签生成要求）...')
+  console.log('开始更新分类 AI 提示词（带标签、来源与方法说明要求）...')
   
-  for (const [slug, prompt] of Object.entries(categoryPrompts)) {
+  for (const [slug, basePrompt] of Object.entries(categoryPrompts)) {
+    const geoRequirements = GEO_REQUIREMENTS[slug] || ''
+    const prompt = geoRequirements
+      ? basePrompt.replace('**FINAL REMINDER:**', `${geoRequirements}\n\n**FINAL REMINDER:**`)
+      : basePrompt
     try {
       const result = await prisma.category.updateMany({
         where: { slug },
@@ -334,7 +371,8 @@ async function updateCategoryPrompts() {
 
   for (const cat of categories) {
     const hasTagsRequirement = cat.aiPrompt?.includes('---TAGS---')
-    const status = hasTagsRequirement ? '✓' : '✗'
+    const hasGeoRequirement = cat.aiPrompt?.includes('Sources & Methodology')
+    const status = hasTagsRequirement && hasGeoRequirement ? '✓' : '✗'
     const preview = cat.aiPrompt?.substring(0, 80) + '...'
     console.log(`${status} ${cat.slug.padEnd(15)} ${cat.name.padEnd(20)} ${preview}`)
   }

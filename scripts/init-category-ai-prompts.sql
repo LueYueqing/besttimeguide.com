@@ -314,8 +314,20 @@ After the Markdown content, you MUST include a list of relevant entities/tags th
 Respond with the Markdown content followed by the tags as shown above.'
 WHERE "slug" = 'lifestyle';
 
+-- 6. 统一补充 GEO 要求：可核验来源、方法说明与适用范围
+UPDATE "categories"
+SET "aiPrompt" = REPLACE("aiPrompt", '**FINAL REMINDER:**',
+  '### Sources & Methodology (MANDATORY)
+Add two H2 sections near the end of the article, before the FAQ:
+1. **Sources & Methodology** - Link to original data sources or official guidance, state the coverage or observation period when known, and separate cited findings from editorial judgment. For social media benchmarks state platform, sample size, and observation period if reported; for health guidance cite peer-reviewed or professional sources, note evidence strength, and include a non-medical disclaimer.
+2. **What This Recommendation Means** - State the applicable region, season, or audience scope, factors not included, that the window is a general reference rather than a guarantee, and numbered steps for choosing a window for the reader''s own conditions.
+Do not fabricate sample sizes, statistics, or URLs, and do not put a year in the title; state when the data was observed or last reviewed instead.
+
+**FINAL REMINDER:**')
+WHERE "slug" IN ('travel', 'social-media', 'health', 'shopping', 'lifestyle');
+
 -- 验证更新
-SELECT "id", "name", "slug", 
+SELECT "id", "name", "slug",
        CASE WHEN "aiPrompt" IS NOT NULL THEN '✓ 已设置' ELSE '✗ 未设置' END as status,
        LEFT("aiPrompt", 100) as preview
 FROM "categories"

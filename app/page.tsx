@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     absolute: 'Best Time to Visit Destinations Worldwide | BestTimeGuide',
   },
   description:
-    'Find the best time to visit destinations by season, month, and country. Also browse when to post, take supplements, and buy with data-backed timing guides.',
+    'BestTimeGuide covers the best time to travel, post on social media, take supplements, buy products, and handle everyday tasks. Compare seasonal windows, methods, and sources.',
   keywords: [
     'best time to visit',
     'best time to visit in december',
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Best Time to Visit Destinations Worldwide | BestTimeGuide',
     description:
-      'Seasonal travel windows by destination, plus posting, health, shopping, and lifestyle timing guides.',
+      'Best time to travel, post on social media, take supplements, buy products, and handle everyday tasks, with sources and methodology.',
     type: 'website',
     url: process.env.NEXT_PUBLIC_APP_URL || 'https://besttimeguide.com',
     images: [
@@ -143,6 +143,9 @@ export default async function HomePage() {
             Best Time to Visit Destinations Worldwide
           </h1>
           <div className="wikihow-text-standard text-lg max-w-3xl mx-auto space-y-4 text-left">
+            <p>
+              BestTimeGuide covers the best time to travel, post on social media, take supplements, shop, and handle everyday routines, with sources and methodology on every guide.
+            </p>
             <p>
               Crowds, weather, and prices decide the best time to visit a place. Start with a destination guide, then refine by month or season when you need a narrower window.
             </p>
@@ -505,6 +508,11 @@ export default async function HomePage() {
                 <li>
                   <Link href="/category/lifestyle" className="wikihow-link-standard">
                     Lifestyle Tips
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/common-questions" className="wikihow-link-standard">
+                    Common Timing Questions
                   </Link>
                 </li>
               </ul>

@@ -43,10 +43,10 @@ const homeJsonLd = {
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Best Time to Visit Destinations Worldwide | BestTimeGuide',
+    absolute: 'Best Time to Visit Destinations | Best Guide — BestTimeGuide',
   },
   description:
-    'BestTimeGuide covers the best time to travel, post on social media, take supplements, buy products, and handle everyday tasks. Compare seasonal windows, methods, and sources.',
+    'BestTimeGuide is the best guide for timing travel, social posts, supplements, shopping, and everyday tasks. Compare seasonal windows, methods, and sources.',
   keywords: [
     'best time to visit',
     'best time to visit in december',
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     'best time to travel',
   ],
   openGraph: {
-    title: 'Best Time to Visit Destinations Worldwide | BestTimeGuide',
+    title: 'Best Time to Visit Destinations | Best Guide — BestTimeGuide',
     description:
       'Best time to travel, post on social media, take supplements, buy products, and handle everyday tasks, with sources and methodology.',
     type: 'website',
@@ -144,7 +144,7 @@ export default async function HomePage() {
           </h1>
           <div className="wikihow-text-standard text-lg max-w-3xl mx-auto space-y-4 text-left">
             <p>
-              BestTimeGuide covers the best time to travel, post on social media, take supplements, shop, and handle everyday routines, with sources and methodology on every guide.
+              BestTimeGuide is the best guide for timing: the best time to travel, post on social media, take supplements, shop, and handle everyday routines, with sources and methodology on every guide.
             </p>
             <p>
               Crowds, weather, and prices decide the best time to visit a place. Start with a destination guide, then refine by month or season when you need a narrower window.

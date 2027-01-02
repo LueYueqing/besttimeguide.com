@@ -17,8 +17,8 @@ const links = [
   {
     from: 'china-best-time-to-visit',
     to: [
-      'best-time-to-travel-to-hong-kong-china',
-      'best-time-to-visit-shanghai-china',
+      'best-time-to-visit-hong-kong',
+      'best-time-to-visit-shanghai',
       'what-is-the-best-time-to-visit-china',
     ],
   },
